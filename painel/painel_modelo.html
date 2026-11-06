@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análise de segurança e privacidade</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --ink:#14181f; --muted:#4b5563; --line:#d9dde3;
+  --alta:#b42318; --alta-bg:#fdecea;
+  --media:#9a5b00; --media-bg:#fff3d6;
+  --baixa:#0b5cad; --baixa-bg:#e5f0fb;
+  --info:#4b5563; --info-bg:#eceef2;
+  --ok:#17663a; --ok-bg:#e3f4ea;
+  --foco:#1d4ed8;
+}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2{font-size:1.35rem;margin:42px 0 6px}
+.sub{color:var(--muted);margin:0}
+.topo{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start}
+button{font:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.btn:hover{background:#2b3340}
+.placar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.num{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-left-width:8px}
+.num b{display:block;font-size:2.2rem;line-height:1}
+.num span{color:var(--muted);font-size:.9rem}
+.num.alta{border-left-color:var(--alta)}.num.media{border-left-color:var(--media)}.num.baixa{border-left-color:var(--baixa)}.num.info{border-left-color:var(--info)}.num.ok{border-left-color:var(--ok)}
+.leitura{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}
+.leitura p{margin:0}
+
+/* fluxo */
+.fluxo{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin-top:14px}
+.etapa{flex:1 1 170px;min-width:170px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 12px 14px;position:relative}
+.etapa h3{margin:0 0 2px;font-size:1rem}
+.etapa small{color:var(--muted);display:block;font-size:.78rem;word-break:break-word}
+.etapa p{margin:8px 0 0;font-size:.88rem}
+.etapa .tag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 7px;margin-bottom:6px;letter-spacing:.02em}
+.etapa.terceiros{border-style:dashed;border-color:var(--media);background:#fffaf0}
+.etapa.terceiros .tag{background:var(--media-bg);color:var(--media)}
+.etapa.entrada .tag{background:var(--baixa-bg);color:var(--baixa)}
+.etapa.interno .tag{background:var(--info-bg);color:var(--info)}
+.etapa.saida .tag,.etapa.armazenamento .tag{background:var(--alta-bg);color:var(--alta)}
+.seta{flex:0 0 28px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chip{font-size:.72rem;border:1px solid var(--line);background:#fff;border-radius:99px;padding:1px 8px}
+.chip.dado{border-color:var(--alta);color:var(--alta);background:var(--alta-bg)}
+.chip.host{max-width:100%;overflow-wrap:anywhere;border-color:var(--media);color:var(--media);background:var(--media-bg);font-family:ui-monospace,Menlo,Consolas,monospace}
+.legenda{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:.85rem;color:var(--muted)}
+.infra{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.srv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.srv h3{margin:0;font-size:1rem}
+.srv code{font-size:.82rem}
+.porta{margin-top:8px;font-size:.88rem;padding:6px 10px;border-radius:8px}
+.porta.aberta{background:var(--alta-bg);color:var(--alta);font-weight:600}
+.porta.fechada{background:var(--ok-bg);color:var(--ok)}
+
+/* achados */
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.filtro{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600}
+.filtro[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+details.achado{background:var(--card);border:1px solid var(--line);border-left-width:8px;border-radius:14px;margin-bottom:10px}
+details.achado.alta{border-left-color:var(--alta)}details.achado.media{border-left-color:var(--media)}details.achado.baixa{border-left-color:var(--baixa)}details.achado.info{border-left-color:var(--info)}details.achado.ok{border-left-color:var(--ok)}
+summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font-size:1.4rem;color:var(--muted)}
+details[open]>summary::after{content:"\2212"}
+.pill{font-size:.78rem;font-weight:700;border-radius:99px;padding:3px 11px;white-space:nowrap}
+.pill.alta{background:var(--alta-bg);color:var(--alta)}.pill.media{background:var(--media-bg);color:var(--media)}.pill.baixa{background:var(--baixa-bg);color:var(--baixa)}.pill.info{background:var(--info-bg);color:var(--info)}.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.titulo{font-weight:650;flex:1 1 300px}
+.corpo{padding:0 18px 18px;display:grid;gap:12px}
+.bloco h4{margin:0 0 2px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.bloco p{margin:0}
+.analogia{background:var(--bg);border-radius:10px;padding:10px 12px;font-style:italic}
+.onde{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--muted);word-break:break-word}
+.onde div{margin-top:2px}
+.certeza{font-size:.75rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;background:var(--info-bg);color:var(--info)}
+.rodape{margin-top:46px;padding:16px 18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.9rem}
+
+/* modo apresentacao */
+#apr{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:10}
+#apr.on{display:flex}
+#apr .barra{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line);background:#fff}
+#apr .cena{flex:1;overflow:auto;padding:36px 8vw;display:flex;flex-direction:column;justify-content:center;gap:22px;border-left:14px solid var(--line)}
+#apr .cena.alta{border-left-color:var(--alta)}#apr .cena.media{border-left-color:var(--media)}#apr .cena.baixa{border-left-color:var(--baixa)}#apr .cena.info{border-left-color:var(--info)}#apr .cena.ok{border-left-color:var(--ok)}
+#apr h2{font-size:2.4rem;line-height:1.15;margin:0}
+#apr .grande{font-size:1.5rem;margin:0}
+#apr .par{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+#apr .par h4{margin:0 0 4px;font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#apr .par p{font-size:1.15rem;margin:0}
+#apr .nav{display:flex;gap:10px;align-items:center}
+#apr .nav button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-weight:600}
+@media (max-width:760px){html{font-size:16px}.seta{display:none}.fluxo{gap:10px}#apr .par{grid-template-columns:1fr}#apr h2{font-size:1.7rem}}
+@media print{.btn,.filtros,#apr{display:none!important}details.achado .corpo{display:grid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topo">
+    <div>
+      <h1>Análise de segurança e privacidade</h1>
+      <p class="sub" id="meta"></p>
+    </div>
+    <button class="btn" id="btnApr">Modo apresentação</button>
+  </div>
+
+  <div class="placar" id="placar"></div>
+  <div class="leitura"><p id="leitura"></p></div>
+
+  <h2>Por onde os dados passam</h2>
+  <p class="sub">Cada caixa é uma etapa do sistema. As etiquetas vermelhas são dados pessoais; as amarelas são serviços fora do controle da empresa.</p>
+  <div class="fluxo" id="fluxo"></div>
+  <div class="legenda">
+    <span>Caixa tracejada: serviço externo</span>
+    <span>Etiqueta vermelha: dado pessoal</span>
+    <span>Etiqueta amarela: endereço do serviço externo</span>
+  </div>
+
+  <h2>Onde o sistema roda</h2>
+  <p class="sub">Serviços do Docker e as portas que ficam abertas para a rede.</p>
+  <div class="infra" id="infra"></div>
+
+  <h2>O que encontramos</h2>
+  <p class="sub">Clique em um item para ler a explicação em linguagem simples.</p>
+  <div class="filtros" id="filtros" role="group" aria-label="Filtrar por gravidade"></div>
+  <div id="lista"></div>
+
+  <div class="rodape">
+    <b>Como ler esta análise.</b> A ferramenta lê os arquivos do repositório e não executa o sistema. Itens marcados
+    como "a confirmar" dependem de algo que o repositório não mostra, como o arquivo .env. A gravidade indica
+    prioridade de correção, não que algo já tenha acontecido. A busca por senhas é por padrões e não garante 100%.
+  </div>
+</div>
+
+<div id="apr" role="dialog" aria-modal="true" aria-label="Modo apresentação">
+  <div class="barra">
+    <span id="aprPos"></span>
+    <div class="nav">
+      <button id="aprAnt">Anterior</button>
+      <button id="aprProx">Próximo</button>
+      <button id="aprFim">Sair (Esc)</button>
+    </div>
+  </div>
+  <div class="cena" id="cena"></div>
+</div>
+
+<script>
+const D = __DADOS__;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEV = {alta:'Alta', media:'Média', baixa:'Baixa', info:'Observação', ok:'Ponto positivo'};
+const TAG = {entrada:'ENTRADA', terceiros:'SERVIÇO EXTERNO', interno:'INTERNO', saida:'SAÍDA', armazenamento:'ARMAZENAMENTO'};
+
+$('#meta').textContent = `Projeto: ${D.projeto}  |  Gerado em ${D.data.split('-').reverse().join('/')}  |  ${D.resumo.arquivos} arquivos lidos`;
+
+// placar
+const ordem = ['alta','media','baixa','info','ok'];
+$('#placar').innerHTML = ordem.map(s =>
+  `<div class="num ${s}"><b>${D.contagem[s]}</b><span>${SEV[s]}${s==='alta'||s==='media'||s==='baixa'?' prioridade':''}</span></div>`).join('');
+const c = D.contagem;
+const grav = D.achados.filter(a => ['alta','media'].includes(a.severidade));
+const maior = grav.length ? grav[0].severidade : null;
+const topo = [...new Set(grav.filter(a => a.severidade===maior).map(a => a.categoria))];
+$('#leitura').innerHTML = `Nível de atenção geral: <b>${esc(D.nivel)}</b>. Foram encontrados <b>${c.alta + c.media + c.baixa}</b> pontos de melhoria e <b>${c.ok}</b> boas práticas já presentes.${topo.length ? ` Os itens de maior prioridade estão em: ${topo.map(esc).join(', ')}.` : ''}`;
+
+// fluxo
+$('#fluxo').innerHTML = D.fluxo.etapas.map((e,i) => {
+  const dados = (e.dados||[]).map(d => `<span class="chip dado">${esc(d)}</span>`).join('');
+  const ext = (e.externos||[]).map(h => `<span class="chip host">${esc(h)}</span>`).join('');
+  return (i ? '<div class="seta" aria-hidden="true">&rarr;</div>' : '') +
+    `<div class="etapa ${e.tipo}"><span class="tag">${TAG[e.tipo]||''}</span><h3>${esc(e.nome)}</h3><small>${esc(e.sub)}</small><p>${esc(e.detalhe)}</p><div class="chips">${dados}${ext}</div></div>`;
+}).join('');
+
+// infra
+$('#infra').innerHTML = D.fluxo.infra.map(s =>
+  `<div class="srv"><h3>${esc(s.servico)}</h3><code>${esc(s.imagem)}</code>` +
+  s.portas.map(p => `<div class="porta ${p.exposta?'aberta':'fechada'}">Porta ${esc(p.texto)}: ${p.exposta?'aberta para toda a rede':'somente neste computador'}</div>`).join('') + `</div>`).join('');
+
+// achados
+function corpo(a){
+  const ev = a.evidencia.map(e => `<div>${esc(e)}</div>`).join('');
+  return `<div class="corpo">
+    <div class="bloco"><h4>Em palavras simples</h4><p>${esc(a.simples)}</p></div>
+    <div class="analogia">${esc(a.analogia)}</div>
+    <div class="bloco"><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div>
+    <div class="bloco"><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div>
+    <div class="bloco"><h4>Onde está</h4><div class="onde"><div>${esc(a.onde)}</div>${ev}</div></div>
+  </div>`;
+}
+let filtro = 'todos';
+function lista(){
+  $('#lista').innerHTML = D.achados.filter(a => filtro==='todos' || a.severidade===filtro).map(a =>
+    `<details class="achado ${a.severidade}"><summary><span class="pill ${a.severidade}">${SEV[a.severidade]}</span><span class="titulo">${esc(a.titulo)}</span>` +
+    `${a.certeza==='a confirmar'?'<span class="certeza">a confirmar</span>':''}</summary>${corpo(a)}</details>`).join('');
+}
+function filtros(){
+  const itens = [['todos','Todos ('+D.achados.length+')']].concat(ordem.filter(s=>c[s]).map(s=>[s,SEV[s]+' ('+c[s]+')']));
+  $('#filtros').innerHTML = itens.map(([k,t]) => `<button class="filtro" data-k="${k}" aria-pressed="${k===filtro}">${t}</button>`).join('');
+  document.querySelectorAll('.filtro').forEach(b => b.onclick = () => { filtro = b.dataset.k; filtros(); lista(); });
+}
+filtros(); lista();
+
+// modo apresentacao: abertura + um slide por achado (sem positivos no meio, eles vem no fim)
+const cenas = [{abertura:true}].concat(D.achados);
+let pos = 0;
+function cena(){
+  const a = cenas[pos], el = $('#cena');
+  $('#aprPos').textContent = `${pos+1} de ${cenas.length}`;
+  if(a.abertura){
+    el.className = 'cena';
+    el.innerHTML = `<h2>${esc(D.projeto)}</h2><p class="grande">Nível de atenção: <b>${esc(D.nivel)}</b></p>
+      <p class="grande">${c.alta} alta, ${c.media} média, ${c.baixa} baixa prioridade. ${c.ok} boas práticas encontradas.</p>
+      <p class="grande" style="color:var(--muted)">Use as setas do teclado para avançar.</p>`;
+    return;
+  }
+  el.className = 'cena ' + a.severidade;
+  el.innerHTML = `<div><span class="pill ${a.severidade}" style="font-size:1rem">${SEV[a.severidade]}</span>${a.certeza==='a confirmar'?'<span class="certeza">a confirmar</span>':''}</div>
+    <h2>${esc(a.titulo)}</h2>
+    <p class="grande">${esc(a.simples)}</p>
+    <div class="analogia grande">${esc(a.analogia)}</div>
+    <div class="par"><div><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div><div><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div></div>`;
+  el.scrollTop = 0;
+}
+const abrir = () => { $('#apr').classList.add('on'); pos = 0; cena(); $('#aprProx').focus(); };
+const fechar = () => { $('#apr').classList.remove('on'); $('#btnApr').focus(); };
+const mover = d => { pos = Math.max(0, Math.min(cenas.length-1, pos+d)); cena(); };
+$('#btnApr').onclick = abrir; $('#aprFim').onclick = fechar;
+$('#aprProx').onclick = () => mover(1); $('#aprAnt').onclick = () => mover(-1);
+document.addEventListener('keydown', e => {
+  if(!$('#apr').classList.contains('on')) return;
+  if(e.key==='Escape') fechar();
+  else if(e.key==='ArrowRight' || e.key==='PageDown' || e.key===' '){ e.preventDefault(); mover(1); }
+  else if(e.key==='ArrowLeft' || e.key==='PageUp'){ e.preventDefault(); mover(-1); }
+});
+</script>
+</body>
+</html>
