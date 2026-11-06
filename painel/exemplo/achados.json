@@ -1,0 +1,424 @@
+{
+  "projeto": "sample_target",
+  "data": "2026-11-06",
+  "resumo": {
+    "arquivos": 3,
+    "compose": 1,
+    "workflows": 1,
+    "python": 1
+  },
+  "contagem": {
+    "alta": 2,
+    "media": 4,
+    "baixa": 8,
+    "info": 2,
+    "ok": 3
+  },
+  "nivel": "alto",
+  "fluxo": {
+    "etapas": [
+      {
+        "nome": "Formulário público",
+        "sub": "On form submission1",
+        "tipo": "entrada",
+        "detalhe": "Qualquer pessoa com o link envia um pedido.",
+        "dados": [
+          "Nome do solicitante",
+          "CEP de Origem",
+          "Endereço completo de Origem",
+          "CEP de Destino",
+          "Endereço completo de Destino",
+          "Referencia",
+          "Nome do destinatario"
+        ],
+        "externos": []
+      },
+      {
+        "nome": "Cálculo da rota",
+        "sub": "Distancia de rodagem",
+        "tipo": "terceiros",
+        "detalhe": "Consulta serviços públicos gratuitos para medir a distância.",
+        "dados": [
+          "CEP",
+          "rua e cidade"
+        ],
+        "externos": [
+          "nominatim.openstreetmap.org",
+          "router.project-osrm.org",
+          "viacep.com.br"
+        ]
+      },
+      {
+        "nome": "Cálculo do preço",
+        "sub": "Condicional de distancias e veículo",
+        "tipo": "interno",
+        "detalhe": "Aplica a tabela de preços por veículo e distância.",
+        "dados": [],
+        "externos": []
+      },
+      {
+        "nome": "E-mail ao operador",
+        "sub": "Send an Email1",
+        "tipo": "saida",
+        "detalhe": "Envia o pedido completo por SMTP.",
+        "dados": [
+          "todos os campos"
+        ],
+        "externos": []
+      },
+      {
+        "nome": "Planilha Google",
+        "sub": "Append row in sheet",
+        "tipo": "armazenamento",
+        "detalhe": "Guarda uma linha por pedido, sem prazo de descarte.",
+        "dados": [
+          "todos os campos"
+        ],
+        "externos": []
+      }
+    ],
+    "infra": [
+      {
+        "servico": "n8n",
+        "imagem": "n8nio/n8n",
+        "portas": [
+          {
+            "texto": "80:5678",
+            "exposta": true,
+            "linha": 9
+          }
+        ]
+      },
+      {
+        "servico": "waha",
+        "imagem": "devlikeapro/waha",
+        "portas": [
+          {
+            "texto": "3000:3000",
+            "exposta": true,
+            "linha": 20
+          }
+        ]
+      }
+    ]
+  },
+  "achados": [
+    {
+      "id": "INFRA-N8N",
+      "severidade": "alta",
+      "rotulo": "Alta",
+      "categoria": "Infraestrutura",
+      "titulo": "Painel de automação acessível sem criptografia",
+      "onde": "docker-compose.yaml",
+      "simples": "O n8n é o cérebro que recebe os pedidos de entrega. Ele responde na porta 80 (HTTP puro, sem cadeado) e o cookie de login foi configurado para funcionar mesmo sem conexão segura.",
+      "analogia": "É como dizer a senha do cofre em voz alta numa sala cheia: quem estiver por perto escuta.",
+      "impacto": "Quem estiver na mesma rede, ou na internet se o servidor for público, pode capturar o login do administrador e passar a controlar todo o fluxo de entregas.",
+      "correcao": "Colocar um proxy reverso com HTTPS (Caddy ou Nginx), remover N8N_SECURE_COOKIE=false e publicar a porta apenas em 127.0.0.1.",
+      "evidencia": [
+        "docker-compose.yaml linha 9: 80:5678",
+        "docker-compose.yaml linha 11: N8N_SECURE_COOKIE=false"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "INFRA-WAHA",
+      "severidade": "alta",
+      "rotulo": "Alta",
+      "categoria": "Infraestrutura",
+      "titulo": "Servidor do WhatsApp (WAHA) exposto na rede",
+      "onde": "docker-compose.yaml",
+      "simples": "O WAHA empresta um número de WhatsApp para o sistema enviar e ler mensagens. A porta dele (3000) está aberta para toda a rede e o arquivo não mostra nenhuma chave de acesso.",
+      "analogia": "É como deixar o carro com a chave na ignição e a porta destravada.",
+      "impacto": "Sem chave de API, qualquer pessoa que alcance a porta pode enviar mensagens pelo número da empresa ou ler conversas. A chave pode existir no arquivo .env, que não vem no repositório.",
+      "correcao": "Definir a chave de API no .env, publicar a porta só em 127.0.0.1 e desativar o painel web em produção.",
+      "evidencia": [
+        "docker-compose.yaml linha 20: 3000:3000",
+        "Nenhuma variável de chave de API visível no compose"
+      ],
+      "certeza": "a confirmar"
+    },
+    {
+      "id": "FORM-ABUSO",
+      "severidade": "media",
+      "rotulo": "Média",
+      "categoria": "Disponibilidade",
+      "titulo": "Formulário público sem proteção contra abuso",
+      "onde": "ordem-de-entrega-br-entregas.json, nó \"On form submission1\"",
+      "simples": "O formulário aceita qualquer envio, sem login, sem captcha e sem limite de quantidade. Cada envio dispara consultas a serviços externos, um e-mail e uma linha na planilha.",
+      "analogia": "É uma caixa de correio sem tampa: qualquer um enche de papel, e quem limpa é você.",
+      "impacto": "Um robô pode gerar milhares de pedidos falsos, lotar a caixa de e-mail do operador, poluir a planilha e fazer os serviços de mapa bloquearem o IP do servidor.",
+      "correcao": "Adicionar captcha ou campo isca (honeypot), limitar requisições no proxy e validar os campos antes de processar.",
+      "evidencia": [
+        "Form Trigger sem autenticação configurada"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "LGPD-AVISO",
+      "severidade": "media",
+      "rotulo": "Média",
+      "categoria": "Privacidade",
+      "titulo": "Dados pessoais coletados sem aviso de privacidade",
+      "onde": "ordem-de-entrega-br-entregas.json, nó \"On form submission1\"",
+      "simples": "O formulário pede 6 informações pessoais (nome, endereço e CEP) de duas pessoas: quem envia e quem recebe. O destinatário nem sabe que foi cadastrado. A descrição do formulário não explica para que os dados serão usados.",
+      "analogia": "É como pedir o endereço de alguém sem dizer para que, nem por quanto tempo vai guardar.",
+      "impacto": "A LGPD exige informar finalidade, base legal e prazo de guarda. Sem isso, a empresa fica exposta a reclamações de titulares e a sanções da ANPD.",
+      "correcao": "Incluir no formulário um texto curto de privacidade (finalidade, prazo de guarda, contato do responsável) e registrar a base legal, por exemplo execução de contrato.",
+      "evidencia": [
+        "Campos pessoais: Nome do solicitante, CEP de Origem, Endereço completo de Origem, CEP de Destino, Endereço completo de Destino, Nome do destinatario",
+        "Descrição atual: \"Formulário de solicitação de Ordens de Entrega da BR Entregas e Transportes\""
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "LGPD-PLANILHA",
+      "severidade": "media",
+      "rotulo": "Média",
+      "categoria": "Privacidade",
+      "titulo": "Dados pessoais acumulados em planilha, sem prazo de descarte",
+      "onde": "ordem-de-entrega-br-entregas.json, nó \"Append row in sheet\"",
+      "simples": "Cada pedido vira uma nova linha com nome, endereço e CEP de remetente e destinatário. Não há rotina para apagar pedidos antigos.",
+      "analogia": "É um arquivo de papel que só cresce: com o tempo, ninguém lembra o que tem nele nem quem tem a chave.",
+      "impacto": "Compartilhamento por engano, acesso de ex-colaborador ou vazamento da conta Google expõem o histórico inteiro de clientes.",
+      "correcao": "Limitar quem acessa, ativar o registro de acessos, definir prazo de exclusão (por exemplo 12 meses) e considerar um banco de dados com controle de acesso. A nota do workflow já prevê o Postgres.",
+      "evidencia": [
+        "Planilha \"Teste Bruno\" (id 1N9SLY...)",
+        "14 colunas, várias com dados pessoais"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "MAIL-HTML",
+      "severidade": "media",
+      "rotulo": "Média",
+      "categoria": "Entrada de dados",
+      "titulo": "Texto digitado no formulário entra direto no e-mail em HTML",
+      "onde": "ordem-de-entrega-br-entregas.json, nó \"Send an Email1\"",
+      "simples": "14 campos do formulário são colados no corpo do e-mail sem nenhum filtro. O campo Referência, por exemplo, aceita qualquer texto.",
+      "analogia": "É como colar num cartão oficial da empresa qualquer frase que um estranho ditou.",
+      "impacto": "Alguém pode escrever código HTML no formulário e fazer o e-mail do operador exibir links ou botões enganosos, uma forma de phishing dentro do próprio sistema.",
+      "correcao": "Escapar os caracteres especiais antes de montar o HTML, ou enviar o e-mail em texto puro.",
+      "evidencia": [
+        "14 expressões do tipo {{ ...json[...] }} dentro do HTML do e-mail"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "ERRO-FLUXO",
+      "severidade": "baixa",
+      "rotulo": "Baixa",
+      "categoria": "Confiabilidade",
+      "titulo": "Falhas no fluxo não geram aviso nem registro",
+      "onde": "ordem-de-entrega-br-entregas.json",
+      "simples": "Se uma consulta externa falhar, o fluxo para no meio. Como o e-mail vem antes da planilha, um erro no e-mail deixa o pedido sem registro algum.",
+      "analogia": "É um balcão sem livro de ocorrências: o pedido some e ninguém percebe.",
+      "impacto": "Pedidos perdidos sem alerta, e o cliente não recebe resposta.",
+      "correcao": "Criar um workflow de erro que avise o operador e gravar o pedido na planilha antes de enviar o e-mail.",
+      "evidencia": [
+        "Sem errorWorkflow nas configurações",
+        "Nenhum nó com tratamento de erro"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "INFRA-IMG",
+      "severidade": "baixa",
+      "rotulo": "Baixa",
+      "categoria": "Infraestrutura",
+      "titulo": "Versões das imagens Docker não fixadas",
+      "onde": "docker-compose.yaml",
+      "simples": "Os containers usam sempre a versão mais recente disponível, sem número de versão definido.",
+      "analogia": "É como uma receita que diz \"use o ingrediente mais novo da loja\": amanhã o bolo pode sair diferente.",
+      "impacto": "Uma atualização automática pode quebrar o sistema ou trazer uma falha nova, e fica difícil repetir o ambiente exato da demonstração.",
+      "correcao": "Fixar a versão, por exemplo n8nio/n8n:1.x, e atualizar de forma planejada.",
+      "evidencia": [
+        "docker-compose.yaml linha 5: image: n8nio/n8n",
+        "docker-compose.yaml linha 16: image: devlikeapro/waha"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "INFRA-SESSAO",
+      "severidade": "baixa",
+      "rotulo": "Baixa",
+      "categoria": "Infraestrutura",
+      "titulo": "Sessão do WhatsApp guardada em disco, com motor não oficial",
+      "onde": "docker-compose.yaml",
+      "simples": "Para não pedir o QR code toda vez, o WAHA guarda a sessão do WhatsApp em um volume do Docker. O motor NOWEB conversa com o WhatsApp sem ser a API oficial.",
+      "analogia": "É uma cópia da chave da casa guardada numa gaveta: útil, mas quem abrir a gaveta entra.",
+      "impacto": "Quem copiar esse volume usa o WhatsApp da empresa sem precisar de senha. Além disso, o uso não oficial pode levar ao bloqueio do número.",
+      "correcao": "Restringir o acesso ao servidor, fazer backup criptografado do volume e avaliar a API oficial (WhatsApp Business Cloud) se o número for crítico.",
+      "evidencia": [
+        "docker-compose.yaml linha 28: waha_sessions:/app/.sessions",
+        "docker-compose.yaml linha 24: WHATSAPP_DEFAULT_ENGINE=NOWEB"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "PY-TIMEOUT",
+      "severidade": "baixa",
+      "rotulo": "Baixa",
+      "categoria": "Confiabilidade",
+      "titulo": "api.py: chamadas de rede sem tempo limite",
+      "onde": "api.py",
+      "simples": "O script faz 3 chamadas de rede sem definir quanto tempo esperar e não trata erros de conexão.",
+      "analogia": "É ligar para alguém e deixar tocando para sempre, sem desistir.",
+      "impacto": "Se o serviço externo não responder, o script trava indefinidamente.",
+      "correcao": "Usar requests.get(url, timeout=10) e envolver as chamadas em try/except.",
+      "evidencia": [
+        "api.py linha 7",
+        "api.py linha 17",
+        "api.py linha 47"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "SHEET-FORMULA",
+      "severidade": "baixa",
+      "rotulo": "Baixa",
+      "categoria": "Entrada de dados",
+      "titulo": "Possível interpretação de fórmulas na planilha",
+      "onde": "ordem-de-entrega-br-entregas.json, nó \"Append row in sheet\"",
+      "simples": "Se alguém digitar um texto começando com = no formulário, o Google Sheets pode tratá-lo como fórmula, dependendo do formato de célula escolhido no nó.",
+      "analogia": "É como um formulário em que o visitante escreve uma ordem e a secretária a executa em vez de arquivar.",
+      "impacto": "Uma fórmula maliciosa pode puxar dados de outras abas ou enviar informações para fora quando alguém abrir a planilha.",
+      "correcao": "Conferir a opção Cell Format do nó (evitar USER_ENTERED) ou prefixar valores que começam com = + - @ com apóstrofo.",
+      "evidencia": [
+        "Opção de formato de célula não definida no nó de planilha"
+      ],
+      "certeza": "a confirmar"
+    },
+    {
+      "id": "TERCEIROS",
+      "severidade": "baixa",
+      "rotulo": "Baixa",
+      "categoria": "Privacidade",
+      "titulo": "Endereços consultados em serviços públicos gratuitos",
+      "onde": "ordem-de-entrega-br-entregas.json",
+      "simples": "Para medir a distância, o sistema consulta nominatim.openstreetmap.org, router.project-osrm.org, viacep.com.br. São serviços abertos, sem contrato com a empresa.",
+      "analogia": "É perguntar o caminho a um desconhecido na rua: costuma funcionar, mas ele não tem obrigação de responder nem de guardar segredo.",
+      "impacto": "Os serviços podem sair do ar ou bloquear o servidor, e o de rotas (OSRM) é um servidor de demonstração, não indicado para uso comercial. Isso afeta a disponibilidade mais do que a privacidade.",
+      "correcao": "Para produção, hospedar o próprio OSRM e Nominatim, ou contratar uma API paga com termos de uso claros.",
+      "evidencia": [
+        "nominatim.openstreetmap.org",
+        "router.project-osrm.org",
+        "viacep.com.br"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "VALID-CEP",
+      "severidade": "baixa",
+      "rotulo": "Baixa",
+      "categoria": "Qualidade dos dados",
+      "titulo": "CEP usado em consulta externa sem validação",
+      "onde": "ordem-de-entrega-br-entregas.json, nó \"Distancia de rodagem\"",
+      "simples": "O CEP digitado entra direto no endereço da consulta, só com o hífen removido. O formulário também não confere se tem 8 números.",
+      "analogia": "É como entregar ao porteiro qualquer papel que o visitante escrever, sem olhar o que está escrito.",
+      "impacto": "Um valor inesperado causa erro no meio do processo e o pedido se perde, ou altera o caminho da consulta ao serviço externo.",
+      "correcao": "Validar com a regra ^\\d{8}$ logo no início do fluxo e recusar o pedido com mensagem clara.",
+      "evidencia": [
+        "cep = cep.replace(\"-\", \"\") seguido de uso direto na URL do ViaCEP"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "VAZA-IDS",
+      "severidade": "baixa",
+      "rotulo": "Baixa",
+      "categoria": "Exposição de informações",
+      "titulo": "Identificadores da operação dentro do arquivo do workflow",
+      "onde": "ordem-de-entrega-br-entregas.json",
+      "simples": "O arquivo exportado do n8n contém e-mails, o identificador da planilha e o identificador da instalação. As senhas não estão no arquivo, o que é correto.",
+      "analogia": "É publicar a planta da casa com o endereço e o telefone do morador anotados.",
+      "impacto": "Se o repositório for público, qualquer pessoa descobre o e-mail operacional e a planilha usada, o que facilita golpes de engenharia social.",
+      "correcao": "Substituir por variáveis de ambiente ou valores de exemplo antes de publicar, e revisar o histórico do Git.",
+      "evidencia": [
+        "E-mail: t***@gmail.com",
+        "Planilha id 1N9SLY..."
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "NEG-TARIFA",
+      "severidade": "info",
+      "rotulo": "Observação",
+      "categoria": "Negócio",
+      "titulo": "Tabela de preços com todos os valores em zero",
+      "onde": "ordem-de-entrega-br-entregas.json",
+      "simples": "A tabela de preços tem 17 faixas e todas valem R$ 0. O cálculo funciona, mas todo pedido sai com valor e margem zerados.",
+      "analogia": "É um cardápio com todos os preços em branco.",
+      "impacto": "Na demonstração, o e-mail e a planilha vão mostrar valores zerados.",
+      "correcao": "Preencher a tabela antes de apresentar, ou usar valores fictícios identificados como exemplo.",
+      "evidencia": [
+        "17 linhas com valor_cliente: 0"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "WAHA-HOOK",
+      "severidade": "info",
+      "rotulo": "Observação",
+      "categoria": "Integração",
+      "titulo": "WhatsApp configurado para chamar um webhook que não existe neste workflow",
+      "onde": "docker-compose.yaml e ordem-de-entrega-br-entregas.json",
+      "simples": "O WAHA envia as mensagens recebidas para /webhook/whatsapp-incoming, mas o workflow exportado não tem esse ponto de entrada. A integração parece incompleta ou está em outro workflow.",
+      "analogia": "É ter o carteiro entregando numa porta que ainda não foi construída.",
+      "impacto": "Mensagens recebidas são descartadas. Quando o webhook existir, ele precisa conferir quem está chamando, senão qualquer pessoa pode simular uma mensagem de WhatsApp.",
+      "correcao": "Criar o webhook e validar a origem com um segredo compartilhado (header ou HMAC).",
+      "evidencia": [
+        "Hook configurado: /webhook/whatsapp-incoming",
+        "Nenhum nó Webhook no arquivo"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "OK-GEO",
+      "severidade": "ok",
+      "rotulo": "Ponto positivo",
+      "categoria": "Privacidade",
+      "titulo": "Geocodificação sem número da casa nem nome",
+      "onde": "ordem-de-entrega-br-entregas.json",
+      "simples": "A consulta de localização envia apenas rua, cidade e estado. O número da casa e o nome das pessoas ficam dentro do sistema.",
+      "analogia": "É perguntar o caminho até a rua, sem dizer quem mora lá.",
+      "impacto": "Reduz o que sai do sistema e já é um bom exemplo de privacidade por desenho.",
+      "correcao": "Manter essa prática ao trocar de serviço.",
+      "evidencia": [
+        "Consulta monta: logradouro, localidade, UF"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "OK-RATE",
+      "severidade": "ok",
+      "rotulo": "Ponto positivo",
+      "categoria": "Disponibilidade",
+      "titulo": "Pausa entre consultas respeita o limite do serviço público",
+      "onde": "ordem-de-entrega-br-entregas.json",
+      "simples": "O código espera 1 segundo entre as consultas ao Nominatim, que permite no máximo uma por segundo.",
+      "analogia": "É esperar a vez na fila em vez de furar.",
+      "impacto": "Evita bloqueio por excesso de chamadas.",
+      "correcao": "Manter, e colocar a pausa antes da próxima consulta.",
+      "evidencia": [
+        "setTimeout de 1000 ms"
+      ],
+      "certeza": "confirmada"
+    },
+    {
+      "id": "OK-SEGREDOS",
+      "severidade": "ok",
+      "rotulo": "Ponto positivo",
+      "categoria": "Segredos",
+      "titulo": "Nenhuma senha ou chave escrita nos arquivos",
+      "onde": "todos os arquivos",
+      "simples": "A busca por padrões de senha, token e chave privada não encontrou nada. As credenciais do n8n ficam no cofre dele e o arquivo exportado só guarda a referência.",
+      "analogia": "É não deixar recado com a senha na geladeira.",
+      "impacto": "Reduz muito o risco de vazamento por repositório público.",
+      "correcao": "Manter, e repetir a busca antes de cada publicação. A busca é por padrões, então não garante 100%.",
+      "evidencia": [
+        "3 arquivos verificados"
+      ],
+      "certeza": "confirmada"
+    }
+  ]
+}
