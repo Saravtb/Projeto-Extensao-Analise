@@ -20,6 +20,8 @@ class Finding:
     location: str
     recommendation: str
     evidence: str = ""
+    # "confirmada": está escrito nos arquivos. "a confirmar": depende de algo fora do repositório (ex.: .env).
+    certainty: str = "confirmada"
 
     def severity_rank(self) -> int:
         try:
@@ -33,8 +35,12 @@ class ScanResult:
     """Resultado agregado de uma varredura sobre um diretório de projeto."""
 
     target: str
+    title: str = ""  # nome exibido no painel HTML (padrão: nome da pasta analisada)
     findings: list[Finding] = field(default_factory=list)
     files_scanned: int = 0
+    # Boas práticas encontradas (dicts com id, titulo, simples...) e estrutura do fluxo, usados pelo painel HTML.
+    strengths: list[dict] = field(default_factory=list)
+    flow: dict = field(default_factory=dict)
 
     def add(self, finding: Finding) -> None:
         self.findings.append(finding)

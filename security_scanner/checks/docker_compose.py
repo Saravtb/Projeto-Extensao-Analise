@@ -125,6 +125,7 @@ def check_docker_compose(path: str, content: str) -> list[Finding]:
                         ),
                         file=path,
                         location=f"services.{name}.environment",
+                        certainty="a confirmar",
                         recommendation=(
                             "Habilite o gerenciamento de usuários do n8n (owner account) ou "
                             "N8N_BASIC_AUTH_ACTIVE=true, e nunca exponha a porta do editor diretamente "
@@ -151,6 +152,7 @@ def check_docker_compose(path: str, content: str) -> list[Finding]:
                         ),
                         file=path,
                         location=f"services.{name}.environment",
+                        certainty="a confirmar" if service.get("env_file") else "confirmada",
                         recommendation=(
                             "Defina WHATSAPP_API_KEY/WAHA_API_KEY com um valor forte vindo de um "
                             "arquivo .env (fora do controle de versão) e exija esse header em toda "

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análise de segurança e privacidade</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --ink:#14181f; --muted:#4b5563; --line:#d9dde3;
+  --critica:#7a0b0b; --critica-bg:#f9d9d9;
+  --alta:#b42318; --alta-bg:#fdecea;
+  --media:#9a5b00; --media-bg:#fff3d6;
+  --baixa:#0b5cad; --baixa-bg:#e5f0fb;
+  --info:#4b5563; --info-bg:#eceef2;
+  --ok:#17663a; --ok-bg:#e3f4ea;
+  --foco:#1d4ed8;
+}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2{font-size:1.35rem;margin:42px 0 6px}
+.sub{color:var(--muted);margin:0}
+.topo{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start}
+button{font:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.btn:hover{background:#2b3340}
+.placar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:22px}
+.num{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-left-width:8px}
+.num b{display:block;font-size:2.2rem;line-height:1}
+.num span{color:var(--muted);font-size:.9rem}
+.num.critica{border-left-color:var(--critica)}.num.alta{border-left-color:var(--alta)}.num.media{border-left-color:var(--media)}.num.baixa{border-left-color:var(--baixa)}.num.info{border-left-color:var(--info)}.num.ok{border-left-color:var(--ok)}
+.leitura{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}
+.leitura p{margin:0}
+
+/* fluxo */
+.fluxo{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin-top:14px}
+.etapa{flex:1 1 170px;min-width:170px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 12px 14px;position:relative}
+.etapa h3{margin:0 0 2px;font-size:1rem}
+.etapa small{color:var(--muted);display:block;font-size:.78rem;word-break:break-word}
+.etapa p{margin:8px 0 0;font-size:.88rem}
+.etapa .tag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 7px;margin-bottom:6px;letter-spacing:.02em}
+.etapa.terceiros{border-style:dashed;border-color:var(--media);background:#fffaf0}
+.etapa.terceiros .tag{background:var(--media-bg);color:var(--media)}
+.etapa.entrada .tag{background:var(--baixa-bg);color:var(--baixa)}
+.etapa.interno .tag{background:var(--info-bg);color:var(--info)}
+.etapa.saida .tag,.etapa.armazenamento .tag{background:var(--alta-bg);color:var(--alta)}
+.seta{flex:0 0 28px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chip{font-size:.72rem;border:1px solid var(--line);background:#fff;border-radius:99px;padding:1px 8px}
+.chip.dado{border-color:var(--alta);color:var(--alta);background:var(--alta-bg)}
+.chip.host{max-width:100%;overflow-wrap:anywhere;border-color:var(--media);color:var(--media);background:var(--media-bg);font-family:ui-monospace,Menlo,Consolas,monospace}
+.legenda{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:.85rem;color:var(--muted)}
+.infra{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.srv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.srv h3{margin:0;font-size:1rem}
+.srv code{font-size:.82rem}
+.porta{margin-top:8px;font-size:.88rem;padding:6px 10px;border-radius:8px}
+.porta.aberta{background:var(--alta-bg);color:var(--alta);font-weight:600}
+.porta.fechada{background:var(--ok-bg);color:var(--ok)}
+
+/* achados */
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.filtro{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600}
+.filtro[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+details.achado{background:var(--card);border:1px solid var(--line);border-left-width:8px;border-radius:14px;margin-bottom:10px}
+details.achado.critica{border-left-color:var(--critica)}details.achado.alta{border-left-color:var(--alta)}details.achado.media{border-left-color:var(--media)}details.achado.baixa{border-left-color:var(--baixa)}details.achado.info{border-left-color:var(--info)}details.achado.ok{border-left-color:var(--ok)}
+summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font-size:1.4rem;color:var(--muted)}
+details[open]>summary::after{content:"\2212"}
+.pill{font-size:.78rem;font-weight:700;border-radius:99px;padding:3px 11px;white-space:nowrap}
+.pill.critica{background:var(--critica-bg);color:var(--critica)}.pill.alta{background:var(--alta-bg);color:var(--alta)}.pill.media{background:var(--media-bg);color:var(--media)}.pill.baixa{background:var(--baixa-bg);color:var(--baixa)}.pill.info{background:var(--info-bg);color:var(--info)}.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.titulo{font-weight:650;flex:1 1 300px}
+.corpo{padding:0 18px 18px;display:grid;gap:12px}
+.bloco h4{margin:0 0 2px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.bloco p{margin:0}
+.analogia{background:var(--bg);border-radius:10px;padding:10px 12px;font-style:italic}
+.onde{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--muted);word-break:break-word}
+.onde div{margin-top:2px}
+.certeza{font-size:.75rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;background:var(--info-bg);color:var(--info)}
+.rodape{margin-top:46px;padding:16px 18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.9rem}
+
+/* modo apresentacao */
+#apr{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:10}
+#apr.on{display:flex}
+#apr .barra{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line);background:#fff}
+#apr .cena{flex:1;overflow:auto;padding:36px 8vw;display:flex;flex-direction:column;justify-content:center;gap:22px;border-left:14px solid var(--line)}
+#apr .cena.critica{border-left-color:var(--critica)}#apr .cena.alta{border-left-color:var(--alta)}#apr .cena.media{border-left-color:var(--media)}#apr .cena.baixa{border-left-color:var(--baixa)}#apr .cena.info{border-left-color:var(--info)}#apr .cena.ok{border-left-color:var(--ok)}
+#apr h2{font-size:2.4rem;line-height:1.15;margin:0}
+#apr .grande{font-size:1.5rem;margin:0}
+#apr .par{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+#apr .par h4{margin:0 0 4px;font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#apr .par p{font-size:1.15rem;margin:0}
+#apr .nav{display:flex;gap:10px;align-items:center}
+#apr .nav button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-weight:600}
+@media (max-width:760px){html{font-size:16px}.seta{display:none}.fluxo{gap:10px}#apr .par{grid-template-columns:1fr}#apr h2{font-size:1.7rem}}
+@media print{.btn,.filtros,#apr{display:none!important}details.achado .corpo{display:grid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topo">
+    <div>
+      <h1>Análise de segurança e privacidade</h1>
+      <p class="sub" id="meta"></p>
+    </div>
+    <button class="btn" id="btnApr">Modo apresentação</button>
+  </div>
+
+  <div class="placar" id="placar"></div>
+  <div class="leitura"><p id="leitura"></p></div>
+
+  <h2>Por onde os dados passam</h2>
+  <p class="sub">Cada caixa é uma etapa do sistema. As etiquetas vermelhas são dados pessoais; as amarelas são serviços fora do controle da empresa.</p>
+  <div class="fluxo" id="fluxo"></div>
+  <div class="legenda">
+    <span>Caixa tracejada: serviço externo</span>
+    <span>Etiqueta vermelha: dado pessoal</span>
+    <span>Etiqueta amarela: endereço do serviço externo</span>
+  </div>
+
+  <h2>Onde o sistema roda</h2>
+  <p class="sub">Serviços do Docker e as portas que ficam abertas para a rede.</p>
+  <div class="infra" id="infra"></div>
+
+  <h2>O que encontramos</h2>
+  <p class="sub">Clique em um item para ler a explicação em linguagem simples.</p>
+  <div class="filtros" id="filtros" role="group" aria-label="Filtrar por gravidade"></div>
+  <div id="lista"></div>
+
+  <div class="rodape">
+    <b>Como ler esta análise.</b> A ferramenta lê os arquivos do repositório e não executa o sistema. Itens marcados
+    como "a confirmar" dependem de algo que o repositório não mostra, como o arquivo .env. A gravidade indica
+    prioridade de correção, não que algo já tenha acontecido. A busca por senhas é por padrões e não garante 100%.
+  </div>
+</div>
+
+<div id="apr" role="dialog" aria-modal="true" aria-label="Modo apresentação">
+  <div class="barra">
+    <span id="aprPos"></span>
+    <div class="nav">
+      <button id="aprAnt">Anterior</button>
+      <button id="aprProx">Próximo</button>
+      <button id="aprFim">Sair (Esc)</button>
+    </div>
+  </div>
+  <div class="cena" id="cena"></div>
+</div>
+
+<script>
+const D = {"projeto": "BR Entregas (projeto-extensao-cyber-dados)", "data": "2026-11-06", "resumo": {"arquivos": 3}, "contagem": {"critica": 2, "alta": 1, "media": 5, "baixa": 8, "info": 3, "ok": 3}, "nivel": "crítico", "fluxo": {"etapas": [{"nome": "Formulário público", "sub": "On form submission1", "tipo": "entrada", "detalhe": "Qualquer pessoa com o link envia um pedido.", "dados": ["Nome do solicitante", "CEP de Origem", "Endereço completo de Origem", "CEP de Destino", "Endereço completo de Destino", "Referencia", "Nome do destinatario"], "externos": []}, {"nome": "Cálculo da rota", "sub": "Distancia de rodagem", "tipo": "terceiros", "detalhe": "Consulta serviços públicos gratuitos para medir a distância.", "dados": ["CEP", "rua e cidade"], "externos": ["nominatim.openstreetmap.org", "router.project-osrm.org", "viacep.com.br"]}, {"nome": "Cálculo do preço", "sub": "Condicional de distancias e veículo", "tipo": "interno", "detalhe": "Aplica a tabela de preços por veículo e distância.", "dados": [], "externos": []}, {"nome": "E-mail ao operador", "sub": "Send an Email1", "tipo": "saida", "detalhe": "Envia o pedido completo por SMTP.", "dados": ["todos os campos"], "externos": []}, {"nome": "Planilha Google", "sub": "Append row in sheet", "tipo": "armazenamento", "detalhe": "Guarda uma linha por pedido, sem prazo de descarte.", "dados": ["todos os campos"], "externos": []}], "infra": [{"servico": "n8n", "imagem": "n8nio/n8n", "portas": [{"texto": "80:5678", "exposta": true}]}, {"servico": "waha", "imagem": "devlikeapro/waha", "portas": [{"texto": "3000:3000", "exposta": true}]}]}, "achados": [{"id": "DC002", "severidade": "critica", "categoria": "Infraestrutura", "titulo": "Nenhuma autenticação configurada explicitamente para o n8n", "onde": "docker-compose.yaml", "simples": "O n8n é o cérebro que recebe os pedidos. O arquivo não mostra nenhuma configuração de autenticação, e a porta dele está aberta.", "analogia": "É uma porta aberta cuja tranca ninguém confirmou que foi instalada.", "impacto": "Se a conta de administrador ainda não foi criada, qualquer pessoa que chegue à porta assume o painel, as credenciais salvas e os webhooks. O n8n costuma pedir a criação do dono no primeiro acesso, então confirme isso no servidor.", "correcao": "Habilite o gerenciamento de usuários do n8n (owner account) ou N8N_BASIC_AUTH_ACTIVE=true, e nunca exponha a porta do editor diretamente à internet, use um proxy com autenticação adicional ou restrição por IP/VPN.", "tecnico": "O serviço 'n8n' expõe a porta ['80:5678'] sem nenhuma variável de autenticação (N8N_BASIC_AUTH_ACTIVE, gerenciamento de usuários, etc.) definida no docker-compose. Se o setup inicial de usuário não tiver sido concluído (ou se user management estiver desabilitado), o editor de workflows, as credenciais salvas e os webhooks ficam acessíveis a qualquer pessoa que alcance essa porta na rede.", "evidencia": ["docker-compose.yaml (services.n8n.environment)"], "certeza": "a confirmar"}, {"id": "DC004", "severidade": "critica", "categoria": "Infraestrutura", "titulo": "Gateway de WhatsApp (WAHA) sem chave de API configurada", "onde": "docker-compose.yaml", "simples": "O WAHA empresta um número de WhatsApp para o sistema enviar e ler mensagens. Não há chave de acesso visível no arquivo, e a porta está aberta.", "analogia": "É deixar o carro com a chave na ignição e a porta destravada.", "impacto": "Sem chave de API, qualquer pessoa que alcance a porta pode enviar mensagens pelo número da empresa ou ler conversas. A chave pode estar no .env, que não vem no repositório.", "correcao": "Defina WHATSAPP_API_KEY/WAHA_API_KEY com um valor forte vindo de um arquivo .env (fora do controle de versão) e exija esse header em toda chamada à API do WAHA.", "tecnico": "O serviço 'waha' expõe a API HTTP do WAHA na porta ['3000:3000'] sem definir WHATSAPP_API_KEY/WAHA_API_KEY. Sem essa chave, qualquer pessoa que alcance essa porta pode ler/enviar mensagens da conta de WhatsApp da empresa, iniciar novas sessões ou encerrar a sessão existente (sequestro do canal usado no passo 1 do fluxo, 'Solicitação via WhatsApp').", "evidencia": ["docker-compose.yaml (services.waha.environment)"], "certeza": "a confirmar"}, {"id": "DC001", "severidade": "alta", "categoria": "Infraestrutura", "titulo": "Cookie de sessão do n8n configurado como não seguro (N8N_SECURE_COOKIE=false)", "onde": "docker-compose.yaml", "simples": "O login do painel do n8n foi configurado para funcionar mesmo sem conexão segura (sem o cadeado HTTPS).", "analogia": "É dizer a senha do cofre em voz alta numa sala cheia: quem estiver por perto escuta.", "impacto": "Quem estiver na mesma rede pode capturar a sessão do administrador e controlar todo o fluxo de entregas.", "correcao": "Coloque o n8n atrás de um proxy reverso com TLS (nginx/traefik/caddy) e defina N8N_SECURE_COOKIE=true (ou remova a variável, que é o padrão seguro).", "tecnico": "O serviço 'n8n' desativa a flag Secure do cookie de sessão do n8n. Isso é necessário quando o n8n roda atrás de HTTP puro, mas significa que o cookie de sessão pode ser interceptado em uma rede não confiável (ex.: Wi-Fi público) já que o navegador o envia mesmo sem HTTPS.", "evidencia": ["docker-compose.yaml (services.n8n.environment.N8N_SECURE_COOKIE)"], "certeza": "confirmada"}, {"id": "DC003", "severidade": "media", "categoria": "Infraestrutura", "titulo": "Serviços expostos diretamente sem proxy reverso/TLS na stack", "onde": "docker-compose.yaml", "simples": "Os serviços respondem direto na porta do servidor, em HTTP puro, sem um intermediário que ofereça HTTPS.", "analogia": "É mandar cartas sem envelope: quem passar pelo caminho consegue ler.", "impacto": "Pedidos de clientes e mensagens de WhatsApp podem ser lidos ou alterados no trajeto.", "correcao": "Coloque um proxy reverso com certificado TLS (Let's Encrypt) na frente desses serviços, ou publique-os apenas em uma rede interna/VPN.", "tecnico": "Os serviços n8n, waha publicam portas diretamente no host e nenhum serviço na stack (nginx/traefik/caddy/haproxy) parece terminar TLS. Isso indica que o tráfego (incluindo webhooks do formulário de entrega e da API do WhatsApp) trafega em HTTP puro se exposto à internet.", "evidencia": ["docker-compose.yaml (services.*.ports)"], "certeza": "confirmada"}, {"id": "N8N003", "severidade": "media", "categoria": "Entrada de dados", "titulo": "CEP do formulário usado em requisição HTTP sem validação de formato", "onde": "ordem-de-entrega-br-entregas.json", "simples": "O CEP digitado entra direto no endereço da consulta externa, sem conferir se tem 8 números.", "analogia": "É entregar ao porteiro qualquer papel que o visitante escrever, sem olhar o que está escrito.", "impacto": "Um valor inesperado causa erro no meio do processo e o pedido se perde, ou altera o caminho da consulta.", "correcao": "Valide o CEP com uma regex (^\\d{8}$) logo após o recebimento do formulário e rejeite/normalize valores fora do padrão antes de usá-los para montar qualquer URL.", "tecnico": "O node 'Distancia de rodagem' monta a URL de consulta ao ViaCEP/Nominatim concatenando diretamente o valor de 'CEP de Origem'/'CEP de Destino' vindo do formulário público, sem validar que é uma string numérica de 8 dígitos. Entradas fora do formato esperado podem causar erros não tratados no fluxo ou, no limite, ser usadas para sondar comportamento inesperado da API de terceiros.", "evidencia": ["ordem-de-entrega-br-entregas.json (nodes[Distancia de rodagem].parameters.jsCode)"], "certeza": "confirmada"}, {"id": "N8N001", "severidade": "media", "categoria": "Disponibilidade", "titulo": "Formulário/webhook de entrada público sem proteção contra abuso", "onde": "ordem-de-entrega-br-entregas.json", "simples": "O formulário aceita qualquer envio, sem login, sem captcha e sem limite. Cada envio dispara consultas externas, um e-mail e uma linha na planilha.", "analogia": "É uma caixa de correio sem tampa: qualquer um enche de papel, e quem limpa é você.", "impacto": "Um robô pode gerar milhares de pedidos falsos, lotar o e-mail do operador, poluir a planilha e fazer os serviços de mapa bloquearem o servidor.", "correcao": "Adicione um CAPTCHA no formulário público, restrinja por IP/rate limit no proxy reverso, ou exija um token de convite para clientes cadastrados.", "tecnico": "O node 'On form submission1' (n8n-nodes-base.formTrigger) no workflow 'Ordem de Entrega, BR Entregas' recebe submissões de qualquer pessoa na internet (é o ponto 'Solicitação' do fluxo) sem CAPTCHA, autenticação ou limite de taxa configurado. Isso permite spam de ordens de entrega falsas, consumo do limite de requisições dos serviços externos (ViaCEP/Nominatim/OSRM) e possível DoS no pipeline de precificação.", "evidencia": ["ordem-de-entrega-br-entregas.json (nodes[On form submission1])"], "certeza": "confirmada"}, {"id": "N8N010", "severidade": "media", "categoria": "Privacidade", "titulo": "Formulário coleta dados pessoais sem aviso de privacidade", "onde": "ordem-de-entrega-br-entregas.json", "simples": "O formulário pede nome, endereço e CEP de duas pessoas, e o destinatário nem sabe que foi cadastrado. A descrição não explica para que os dados serão usados.", "analogia": "É pedir o endereço de alguém sem dizer para que, nem por quanto tempo vai guardar.", "impacto": "A LGPD exige informar finalidade, base legal e prazo de guarda. Sem isso, a empresa fica exposta a reclamações de titulares e a sanções da ANPD.", "correcao": "Inclua no formulário um texto curto de privacidade (finalidade, prazo de guarda, contato) e registre a base legal, por exemplo execução de contrato.", "tecnico": "O formulário 'On form submission1' do workflow 'Ordem de Entrega, BR Entregas' pede 7 campos pessoais (de quem solicita e de quem recebe) e sua descrição não informa finalidade, prazo de guarda nem contato do responsável, como a LGPD exige.", "evidencia": ["ordem-de-entrega-br-entregas.json (nodes[On form submission1])", "Campos: Nome do solicitante, CEP de Origem, Endereço completo de Origem, CEP de Destino, Endereço completo de Destino, Referencia, Nome do destinatario"], "certeza": "confirmada"}, {"id": "N8N002", "severidade": "media", "categoria": "Entrada de dados", "titulo": "Campos de formulário interpolados em HTML de e-mail sem escaping", "onde": "ordem-de-entrega-br-entregas.json", "simples": "O que a pessoa digita no formulário é colado no e-mail sem nenhum filtro.", "analogia": "É colar num cartão oficial da empresa qualquer frase que um estranho ditou.", "impacto": "Alguém pode escrever código HTML no campo Referência e fazer o e-mail do operador exibir links ou botões enganosos, uma forma de phishing dentro do próprio sistema.", "correcao": "Sanitize/escape os campos de texto livre do formulário antes de inseri-los no HTML (ex.: um node de código que faça o encode de <, >, &, aspas) ou envie o e-mail em texto simples.", "tecnico": "O node 'Send an Email1' monta o corpo HTML do e-mail concatenando diretamente campos preenchidos pelo cliente (nome, endereço, referência, etc.) via expressões `{{ }}`, sem nenhum escaping de HTML. Um solicitante malicioso pode injetar tags/atributos (ex.: `<img src=x onerror=...>` ou links falsos) que serão renderizados no cliente de e-mail de quem recebe a notificação da ordem de entrega.", "evidencia": ["ordem-de-entrega-br-entregas.json (nodes[Send an Email1].parameters.html)"], "certeza": "confirmada"}, {"id": "PY001", "severidade": "baixa", "categoria": "Confiabilidade", "titulo": "Chamada de rede sem timeout definido", "onde": "api.py", "simples": "O script faz chamadas de rede sem definir quanto tempo esperar.", "analogia": "É ligar para alguém e deixar tocando para sempre, sem desistir.", "impacto": "Se o serviço externo não responder, o script trava indefinidamente.", "correcao": "Adicione timeout=(3, 10) (connect, read) ou similar em toda chamada requests.*.", "tecnico": "A chamada `requests.get(...)` na linha 17 não define `timeout=`. Se a API externa (ViaCEP/Nominatim/OSRM) não responder, o processo pode ficar bloqueado indefinidamente, um vetor simples de negação de serviço quando esse código roda por trás de uma API/serviço, e não apenas via CLI.", "evidencia": ["api.py (linha 17)", "api.py (linha 47)", "api.py (linha 7)"], "certeza": "confirmada"}, {"id": "PY003", "severidade": "baixa", "categoria": "Confiabilidade", "titulo": "Chamada de rede sem tratamento de exceção", "onde": "api.py", "simples": "As chamadas de rede não estão protegidas por tratamento de erro.", "analogia": "É um balcão sem plano B quando o sistema cai.", "impacto": "Uma falha de conexão derruba o script com uma mensagem técnica em vez de um aviso claro.", "correcao": "Envolva as chamadas de rede em try/except tratando erros de conexão e de parsing de JSON, retornando uma mensagem de erro apropriada.", "tecnico": "A chamada `requests.get(...)` na linha 17 não está protegida por try/except. Uma falha de rede/DNS ou uma resposta não-JSON derruba o processo com um stack trace, o que é especialmente ruim se este código for chamado a partir de um serviço/API voltado ao usuário.", "evidencia": ["api.py (linha 17)", "api.py (linha 47)", "api.py (linha 7)"], "certeza": "confirmada"}, {"id": "DC006", "severidade": "baixa", "categoria": "Infraestrutura", "titulo": "Imagens Docker sem versão fixa", "onde": "docker-compose.yaml", "simples": "Os containers usam sempre a versão mais recente, sem número de versão definido.", "analogia": "É uma receita que diz \"use o ingrediente mais novo da loja\": amanhã o bolo pode sair diferente.", "impacto": "Uma atualização automática pode quebrar o sistema ou trazer uma falha nova, e fica difícil repetir o ambiente da demonstração.", "correcao": "Fixe a versão de cada imagem (ex.: n8nio/n8n:1.x) e atualize de forma planejada.", "tecnico": "Os serviços a seguir usam imagens sem tag de versão (ou com `latest`), então cada `docker compose pull` pode trazer uma versão diferente: n8n: n8nio/n8n; waha: devlikeapro/waha.", "evidencia": ["docker-compose.yaml (services.*.image)", "n8n: n8nio/n8n; waha: devlikeapro/waha"], "certeza": "confirmada"}, {"id": "DC007", "severidade": "baixa", "categoria": "Infraestrutura", "titulo": "Sessão do WhatsApp guardada em disco e motor não oficial", "onde": "docker-compose.yaml", "simples": "Para não pedir o QR code toda vez, o WAHA guarda a sessão do WhatsApp em disco. O motor NOWEB conversa com o WhatsApp sem ser a API oficial.", "analogia": "É uma cópia da chave da casa guardada numa gaveta: útil, mas quem abrir a gaveta entra.", "impacto": "Quem copiar esse volume usa o WhatsApp da empresa sem senha, e o uso não oficial pode levar ao bloqueio do número.", "correcao": "Restrinja o acesso ao servidor, faça backup criptografado do volume e avalie a API oficial (WhatsApp Business Cloud) se o número for crítico.", "tecnico": "O serviço 'waha' usa volume de sessão (waha_sessions:/app/.sessions) e motor NOWEB (conexão não oficial). Quem copiar o volume assume a sessão do WhatsApp sem precisar de senha, e o uso não oficial pode levar ao bloqueio do número.", "evidencia": ["docker-compose.yaml (services.waha)", "waha_sessions:/app/.sessions, WHATSAPP_DEFAULT_ENGINE=NOWEB"], "certeza": "confirmada"}, {"id": "N8N011", "severidade": "baixa", "categoria": "Entrada de dados", "titulo": "Planilha pode interpretar texto do formulário como fórmula", "onde": "ordem-de-entrega-br-entregas.json", "simples": "Se alguém digitar um texto começando com = no formulário, o Google Sheets pode tratá-lo como fórmula, dependendo do formato de célula do nó.", "analogia": "É um formulário em que o visitante escreve uma ordem e a secretária a executa em vez de arquivar.", "impacto": "Uma fórmula maliciosa pode puxar dados de outras abas ou enviar informações para fora quando alguém abrir a planilha.", "correcao": "Defina Options > Cell Format = RAW no node, ou prefixe com apóstrofo os valores que começam com = + - @.", "tecnico": "O node 'Append row in sheet' grava dados do formulário no Google Sheets sem definir o formato de célula como RAW. Com USER_ENTERED, um texto iniciado por = vira fórmula (injeção de fórmula).", "evidencia": ["ordem-de-entrega-br-entregas.json (nodes[Append row in sheet])", "options.cellFormat não definido"], "certeza": "a confirmar"}, {"id": "N8N004", "severidade": "baixa", "categoria": "Confiabilidade", "titulo": "Chamada HTTP em Code node sem timeout configurado", "onde": "ordem-de-entrega-br-entregas.json", "simples": "A chamada a um serviço externo não define quanto tempo esperar.", "analogia": "É ligar para alguém e deixar tocando para sempre, sem desistir.", "impacto": "Se o serviço não responder, o pedido fica preso.", "correcao": "Defina um `timeout` (ex.: 10000 ms) em cada chamada httpRequest e trate o erro resultante com uma mensagem clara para o solicitante.", "tecnico": "O node 'Distancia de rodagem' faz chamadas a APIs externas (ViaCEP, Nominatim, OSRM) via `this.helpers.httpRequest` sem definir `timeout`. Se uma dessas APIs de terceiros travar, a execução do workflow (e a fila de execuções do n8n) pode ficar presa indefinidamente, afetando a disponibilidade de todo o pipeline de novas ordens de entrega.", "evidencia": ["ordem-de-entrega-br-entregas.json (nodes[Distancia de rodagem].parameters.jsCode)"], "certeza": "confirmada"}, {"id": "N8N006", "severidade": "baixa", "categoria": "Exposição de informações", "titulo": "Endereço de e-mail real hardcoded no workflow versionado", "onde": "ordem-de-entrega-br-entregas.json", "simples": "O arquivo do workflow, que vai para o repositório, contém e-mails reais.", "analogia": "É publicar a planta da casa com o telefone do morador anotado.", "impacto": "Se o repositório for público, qualquer pessoa descobre o e-mail operacional, o que facilita golpes de engenharia social.", "correcao": "Parametrize o e-mail via variável de ambiente do n8n ou credencial, em vez de deixá-lo em texto plano no export do workflow.", "tecnico": "O campo 'fromEmail' do node 'Send an Email1' contém um endereço de e-mail fixo ('t***@gmail.com') salvo dentro do arquivo de workflow, que normalmente é compartilhado/versionado em repositórios de projeto. Isso vaza informação de contato e facilita phishing direcionado.", "evidencia": ["ordem-de-entrega-br-entregas.json (nodes[Send an Email1].parameters.fromEmail)", "ordem-de-entrega-br-entregas.json (nodes[Send an Email1].parameters.toEmail)"], "certeza": "confirmada"}, {"id": "N8N012", "severidade": "baixa", "categoria": "Confiabilidade", "titulo": "Falhas no workflow não geram aviso nem registro", "onde": "ordem-de-entrega-br-entregas.json", "simples": "Se uma consulta externa falhar, o fluxo para no meio e ninguém é avisado. Como o e-mail vem antes da planilha, uma falha no e-mail deixa o pedido sem registro.", "analogia": "É um balcão sem livro de ocorrências: o pedido some e ninguém percebe.", "impacto": "Pedidos perdidos sem alerta, e o cliente não recebe resposta.", "correcao": "Crie um workflow de erro que avise o operador e grave o pedido antes de enviar o e-mail.", "tecnico": "O workflow 'Ordem de Entrega, BR Entregas' não define errorWorkflow nem tratamento de erro nos nodes. Se uma consulta externa ou o envio de e-mail falhar, a execução para e o pedido pode ficar sem registro.", "evidencia": ["ordem-de-entrega-br-entregas.json (settings.errorWorkflow)", "sem errorWorkflow; nenhum node com onError"], "certeza": "confirmada"}, {"id": "X001", "severidade": "info", "categoria": "Integração", "titulo": "WhatsApp aponta para um webhook que não existe nos workflows", "onde": "docker-compose.yaml", "simples": "O WhatsApp está configurado para entregar mensagens num endereço do n8n que ainda não existe nos workflows analisados.", "analogia": "É o carteiro entregando numa porta que ainda não foi construída.", "impacto": "Mensagens recebidas são descartadas. Quando o webhook existir, ele precisa conferir quem está chamando, senão qualquer pessoa pode simular uma mensagem.", "correcao": "Crie o webhook e valide a origem das chamadas com um segredo compartilhado (header ou HMAC).", "tecnico": "O serviço 'waha' envia as mensagens recebidas para /webhook/whatsapp-incoming, mas nenhum workflow analisado tem um node Webhook com esse caminho. A integração parece incompleta.", "evidencia": ["docker-compose.yaml (services.waha.environment.WHATSAPP_HOOK_URL)", "/webhook/whatsapp-incoming"], "certeza": "confirmada"}, {"id": "N8N013", "severidade": "info", "categoria": "Negócio", "titulo": "Tabela de preços com todos os valores em zero", "onde": "ordem-de-entrega-br-entregas.json", "simples": "A tabela de preços está com todos os valores em R$ 0. O cálculo funciona, mas todo pedido sai zerado.", "analogia": "É um cardápio com todos os preços em branco.", "impacto": "Na demonstração, o e-mail e a planilha vão mostrar valores zerados.", "correcao": "Preencha a tabela antes de apresentar, ou use valores fictícios identificados como exemplo.", "tecnico": "A tabela de tarifas tem 17 faixas com valor_cliente 0; todo pedido sai com valor e margem zerados.", "evidencia": ["ordem-de-entrega-br-entregas.json (Code node de tarifas)", "17 linhas com valor_cliente: 0"], "certeza": "confirmada"}, {"id": "N8N005", "severidade": "info", "categoria": "Privacidade", "titulo": "Dados pessoais de clientes/destinatários persistidos em serviço de terceiros", "onde": "ordem-de-entrega-br-entregas.json", "simples": "Nome, endereço e CEP de clientes e destinatários são gravados em um serviço de terceiros (planilha Google), sem prazo de descarte.", "analogia": "É um arquivo de papel que só cresce: com o tempo, ninguém lembra o que tem nele nem quem tem a chave.", "impacto": "Compartilhamento por engano, acesso de ex-colaborador ou vazamento da conta Google expõem o histórico inteiro de clientes.", "correcao": "Restrinja o compartilhamento da planilha/tabela a quem realmente precisa, documente a base legal e o prazo de retenção desses dados (LGPD), e considere mascarar/criptografar campos sensíveis em repouso.", "tecnico": "O node 'Append row in sheet' grava campos com dados pessoais (CEP de Destino, CEP de Origem, Endereço completo de Destino, Endereço completo de Origem , Nome do destinatario:, Nome do solicitante, Referencia) coletados no formulário público em um serviço externo (planilha/DB). Isso é esperado para o negócio, mas deve ser tratado como dado pessoal sob a LGPD: exige controle de acesso, retenção definida e um responsável pelo tratamento.", "evidencia": ["ordem-de-entrega-br-entregas.json (nodes[Append row in sheet])"], "certeza": "confirmada"}, {"id": "ST002", "titulo": "Nenhuma senha ou chave escrita nos arquivos", "categoria": "Segredos", "simples": "A busca por padrões de senha, token e chave privada não encontrou nada. É uma busca por padrões, então não garante 100%.", "analogia": "É não deixar recado com a senha na geladeira.", "impacto": "", "correcao": "", "onde": "todos os arquivos", "evidencia": ["3 arquivos verificados"], "severidade": "ok", "tecnico": "", "certeza": "confirmada"}, {"id": "ST003", "titulo": "Consulta de endereço sem número da casa nem nome", "categoria": "Privacidade", "simples": "A geocodificação envia só rua, cidade e estado. O número da casa e o nome das pessoas ficam dentro do sistema.", "analogia": "É perguntar o caminho até a rua, sem dizer quem mora lá.", "impacto": "", "correcao": "", "onde": "ordem-de-entrega-br-entregas.json", "evidencia": ["monta: logradouro, localidade, UF"], "severidade": "ok", "tecnico": "", "certeza": "confirmada"}, {"id": "ST004", "titulo": "Pausa entre consultas respeita o limite do serviço público", "categoria": "Disponibilidade", "simples": "O código espera 1 segundo entre as consultas ao Nominatim, que permite no máximo uma por segundo.", "analogia": "É esperar a vez na fila em vez de furar.", "impacto": "", "correcao": "", "onde": "ordem-de-entrega-br-entregas.json", "evidencia": ["pausa de 1 segundo"], "severidade": "ok", "tecnico": "", "certeza": "confirmada"}]};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEV = {critica:'Crítica', alta:'Alta', media:'Média', baixa:'Baixa', info:'Observação', ok:'Ponto positivo'};
+const TAG = {entrada:'ENTRADA', terceiros:'SERVIÇO EXTERNO', interno:'INTERNO', saida:'SAÍDA', armazenamento:'ARMAZENAMENTO'};
+
+$('#meta').textContent = `Projeto: ${D.projeto}  |  Gerado em ${D.data.split('-').reverse().join('/')}  |  ${D.resumo.arquivos} arquivos lidos`;
+
+// placar
+const ordem = ['critica','alta','media','baixa','info','ok'];
+$('#placar').innerHTML = ordem.map(s =>
+  `<div class="num ${s}"><b>${D.contagem[s]}</b><span>${SEV[s]}${['critica','alta','media','baixa'].includes(s)?' prioridade':''}</span></div>`).join('');
+const c = D.contagem;
+const grav = D.achados.filter(a => ['critica','alta','media'].includes(a.severidade));
+const maior = grav.length ? grav[0].severidade : null;
+const topo = [...new Set(grav.filter(a => a.severidade===maior).map(a => a.categoria))];
+$('#leitura').innerHTML = `Nível de atenção geral: <b>${esc(D.nivel)}</b>. Foram encontrados <b>${c.critica + c.alta + c.media + c.baixa}</b> pontos de melhoria e <b>${c.ok}</b> boas práticas já presentes.${topo.length ? ` Os itens de maior prioridade estão em: ${topo.map(esc).join(', ')}.` : ''}`;
+
+// fluxo
+$('#fluxo').innerHTML = D.fluxo.etapas.map((e,i) => {
+  const dados = (e.dados||[]).map(d => `<span class="chip dado">${esc(d)}</span>`).join('');
+  const ext = (e.externos||[]).map(h => `<span class="chip host">${esc(h)}</span>`).join('');
+  return (i ? '<div class="seta" aria-hidden="true">&rarr;</div>' : '') +
+    `<div class="etapa ${e.tipo}"><span class="tag">${TAG[e.tipo]||''}</span><h3>${esc(e.nome)}</h3><small>${esc(e.sub)}</small><p>${esc(e.detalhe)}</p><div class="chips">${dados}${ext}</div></div>`;
+}).join('');
+
+// infra
+$('#infra').innerHTML = D.fluxo.infra.map(s =>
+  `<div class="srv"><h3>${esc(s.servico)}</h3><code>${esc(s.imagem)}</code>` +
+  s.portas.map(p => `<div class="porta ${p.exposta?'aberta':'fechada'}">Porta ${esc(p.texto)}: ${p.exposta?'aberta para toda a rede':'somente neste computador'}</div>`).join('') + `</div>`).join('');
+
+// achados
+function corpo(a){
+  const ev = a.evidencia.map(e => `<div>${esc(e)}</div>`).join('');
+  return `<div class="corpo">
+    <div class="bloco"><h4>Em palavras simples</h4><p>${esc(a.simples)}</p></div>
+    <div class="analogia">${esc(a.analogia)}</div>
+    ${a.impacto?`<div class="bloco"><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div>`:''}
+    ${a.correcao?`<div class="bloco"><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div>`:''}
+    ${a.tecnico?`<div class="bloco"><h4>Detalhe técnico</h4><p>${esc(a.tecnico)}</p></div>`:''}
+    <div class="bloco"><h4>Onde está</h4><div class="onde"><div>${esc(a.onde)}</div>${ev}</div></div>
+  </div>`;
+}
+let filtro = 'todos';
+function lista(){
+  $('#lista').innerHTML = D.achados.filter(a => filtro==='todos' || a.severidade===filtro).map(a =>
+    `<details class="achado ${a.severidade}"><summary><span class="pill ${a.severidade}">${SEV[a.severidade]}</span><span class="titulo">${esc(a.titulo)}</span>` +
+    `${a.certeza==='a confirmar'?'<span class="certeza">a confirmar</span>':''}</summary>${corpo(a)}</details>`).join('');
+}
+function filtros(){
+  const itens = [['todos','Todos ('+D.achados.length+')']].concat(ordem.filter(s=>c[s]).map(s=>[s,SEV[s]+' ('+c[s]+')']));
+  $('#filtros').innerHTML = itens.map(([k,t]) => `<button class="filtro" data-k="${k}" aria-pressed="${k===filtro}">${t}</button>`).join('');
+  document.querySelectorAll('.filtro').forEach(b => b.onclick = () => { filtro = b.dataset.k; filtros(); lista(); });
+}
+filtros(); lista();
+
+// modo apresentacao: abertura + um slide por achado (sem positivos no meio, eles vem no fim)
+const cenas = [{abertura:true}].concat(D.achados);
+let pos = 0;
+function cena(){
+  const a = cenas[pos], el = $('#cena');
+  $('#aprPos').textContent = `${pos+1} de ${cenas.length}`;
+  if(a.abertura){
+    el.className = 'cena';
+    el.innerHTML = `<h2>${esc(D.projeto)}</h2><p class="grande">Nível de atenção: <b>${esc(D.nivel)}</b></p>
+      <p class="grande">${c.critica} crítica, ${c.alta} alta, ${c.media} média, ${c.baixa} baixa prioridade. ${c.ok} boas práticas encontradas.</p>
+      <p class="grande" style="color:var(--muted)">Use as setas do teclado para avançar.</p>`;
+    return;
+  }
+  el.className = 'cena ' + a.severidade;
+  el.innerHTML = `<div><span class="pill ${a.severidade}" style="font-size:1rem">${SEV[a.severidade]}</span>${a.certeza==='a confirmar'?'<span class="certeza">a confirmar</span>':''}</div>
+    <h2>${esc(a.titulo)}</h2>
+    <p class="grande">${esc(a.simples)}</p>
+    <div class="analogia grande">${esc(a.analogia)}</div>
+    ${a.impacto||a.correcao?`<div class="par"><div><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div><div><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div></div>`:''}`;
+  el.scrollTop = 0;
+}
+const abrir = () => { $('#apr').classList.add('on'); pos = 0; cena(); $('#aprProx').focus(); };
+const fechar = () => { $('#apr').classList.remove('on'); $('#btnApr').focus(); };
+const mover = d => { pos = Math.max(0, Math.min(cenas.length-1, pos+d)); cena(); };
+$('#btnApr').onclick = abrir; $('#aprFim').onclick = fechar;
+$('#aprProx').onclick = () => mover(1); $('#aprAnt').onclick = () => mover(-1);
+document.addEventListener('keydown', e => {
+  if(!$('#apr').classList.contains('on')) return;
+  if(e.key==='Escape') fechar();
+  else if(e.key==='ArrowRight' || e.key==='PageDown' || e.key===' '){ e.preventDefault(); mover(1); }
+  else if(e.key==='ArrowLeft' || e.key==='PageUp'){ e.preventDefault(); mover(-1); }
+});
+</script>
+</body>
+</html>
+

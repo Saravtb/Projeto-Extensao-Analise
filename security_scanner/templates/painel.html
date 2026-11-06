@@ -7,6 +7,7 @@
 <style>
 :root{
   --bg:#f6f7f9; --card:#fff; --ink:#14181f; --muted:#4b5563; --line:#d9dde3;
+  --critica:#7a0b0b; --critica-bg:#f9d9d9;
   --alta:#b42318; --alta-bg:#fdecea;
   --media:#9a5b00; --media-bg:#fff3d6;
   --baixa:#0b5cad; --baixa-bg:#e5f0fb;
@@ -26,11 +27,11 @@ button{font:inherit;cursor:pointer}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 .btn{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600}
 .btn:hover{background:#2b3340}
-.placar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.placar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:22px}
 .num{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-left-width:8px}
 .num b{display:block;font-size:2.2rem;line-height:1}
 .num span{color:var(--muted);font-size:.9rem}
-.num.alta{border-left-color:var(--alta)}.num.media{border-left-color:var(--media)}.num.baixa{border-left-color:var(--baixa)}.num.info{border-left-color:var(--info)}.num.ok{border-left-color:var(--ok)}
+.num.critica{border-left-color:var(--critica)}.num.alta{border-left-color:var(--alta)}.num.media{border-left-color:var(--media)}.num.baixa{border-left-color:var(--baixa)}.num.info{border-left-color:var(--info)}.num.ok{border-left-color:var(--ok)}
 .leitura{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}
 .leitura p{margin:0}
 
@@ -65,13 +66,13 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--foco);outline
 .filtro{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600}
 .filtro[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 details.achado{background:var(--card);border:1px solid var(--line);border-left-width:8px;border-radius:14px;margin-bottom:10px}
-details.achado.alta{border-left-color:var(--alta)}details.achado.media{border-left-color:var(--media)}details.achado.baixa{border-left-color:var(--baixa)}details.achado.info{border-left-color:var(--info)}details.achado.ok{border-left-color:var(--ok)}
+details.achado.critica{border-left-color:var(--critica)}details.achado.alta{border-left-color:var(--alta)}details.achado.media{border-left-color:var(--media)}details.achado.baixa{border-left-color:var(--baixa)}details.achado.info{border-left-color:var(--info)}details.achado.ok{border-left-color:var(--ok)}
 summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";margin-left:auto;font-size:1.4rem;color:var(--muted)}
 details[open]>summary::after{content:"\2212"}
 .pill{font-size:.78rem;font-weight:700;border-radius:99px;padding:3px 11px;white-space:nowrap}
-.pill.alta{background:var(--alta-bg);color:var(--alta)}.pill.media{background:var(--media-bg);color:var(--media)}.pill.baixa{background:var(--baixa-bg);color:var(--baixa)}.pill.info{background:var(--info-bg);color:var(--info)}.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.critica{background:var(--critica-bg);color:var(--critica)}.pill.alta{background:var(--alta-bg);color:var(--alta)}.pill.media{background:var(--media-bg);color:var(--media)}.pill.baixa{background:var(--baixa-bg);color:var(--baixa)}.pill.info{background:var(--info-bg);color:var(--info)}.pill.ok{background:var(--ok-bg);color:var(--ok)}
 .titulo{font-weight:650;flex:1 1 300px}
 .corpo{padding:0 18px 18px;display:grid;gap:12px}
 .bloco h4{margin:0 0 2px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
@@ -87,7 +88,7 @@ details[open]>summary::after{content:"\2212"}
 #apr.on{display:flex}
 #apr .barra{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line);background:#fff}
 #apr .cena{flex:1;overflow:auto;padding:36px 8vw;display:flex;flex-direction:column;justify-content:center;gap:22px;border-left:14px solid var(--line)}
-#apr .cena.alta{border-left-color:var(--alta)}#apr .cena.media{border-left-color:var(--media)}#apr .cena.baixa{border-left-color:var(--baixa)}#apr .cena.info{border-left-color:var(--info)}#apr .cena.ok{border-left-color:var(--ok)}
+#apr .cena.critica{border-left-color:var(--critica)}#apr .cena.alta{border-left-color:var(--alta)}#apr .cena.media{border-left-color:var(--media)}#apr .cena.baixa{border-left-color:var(--baixa)}#apr .cena.info{border-left-color:var(--info)}#apr .cena.ok{border-left-color:var(--ok)}
 #apr h2{font-size:2.4rem;line-height:1.15;margin:0}
 #apr .grande{font-size:1.5rem;margin:0}
 #apr .par{display:grid;grid-template-columns:1fr 1fr;gap:28px}
@@ -153,20 +154,20 @@ details[open]>summary::after{content:"\2212"}
 const D = __DADOS__;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SEV = {alta:'Alta', media:'Média', baixa:'Baixa', info:'Observação', ok:'Ponto positivo'};
+const SEV = {critica:'Crítica', alta:'Alta', media:'Média', baixa:'Baixa', info:'Observação', ok:'Ponto positivo'};
 const TAG = {entrada:'ENTRADA', terceiros:'SERVIÇO EXTERNO', interno:'INTERNO', saida:'SAÍDA', armazenamento:'ARMAZENAMENTO'};
 
 $('#meta').textContent = `Projeto: ${D.projeto}  |  Gerado em ${D.data.split('-').reverse().join('/')}  |  ${D.resumo.arquivos} arquivos lidos`;
 
 // placar
-const ordem = ['alta','media','baixa','info','ok'];
+const ordem = ['critica','alta','media','baixa','info','ok'];
 $('#placar').innerHTML = ordem.map(s =>
-  `<div class="num ${s}"><b>${D.contagem[s]}</b><span>${SEV[s]}${s==='alta'||s==='media'||s==='baixa'?' prioridade':''}</span></div>`).join('');
+  `<div class="num ${s}"><b>${D.contagem[s]}</b><span>${SEV[s]}${['critica','alta','media','baixa'].includes(s)?' prioridade':''}</span></div>`).join('');
 const c = D.contagem;
-const grav = D.achados.filter(a => ['alta','media'].includes(a.severidade));
+const grav = D.achados.filter(a => ['critica','alta','media'].includes(a.severidade));
 const maior = grav.length ? grav[0].severidade : null;
 const topo = [...new Set(grav.filter(a => a.severidade===maior).map(a => a.categoria))];
-$('#leitura').innerHTML = `Nível de atenção geral: <b>${esc(D.nivel)}</b>. Foram encontrados <b>${c.alta + c.media + c.baixa}</b> pontos de melhoria e <b>${c.ok}</b> boas práticas já presentes.${topo.length ? ` Os itens de maior prioridade estão em: ${topo.map(esc).join(', ')}.` : ''}`;
+$('#leitura').innerHTML = `Nível de atenção geral: <b>${esc(D.nivel)}</b>. Foram encontrados <b>${c.critica + c.alta + c.media + c.baixa}</b> pontos de melhoria e <b>${c.ok}</b> boas práticas já presentes.${topo.length ? ` Os itens de maior prioridade estão em: ${topo.map(esc).join(', ')}.` : ''}`;
 
 // fluxo
 $('#fluxo').innerHTML = D.fluxo.etapas.map((e,i) => {
@@ -187,8 +188,9 @@ function corpo(a){
   return `<div class="corpo">
     <div class="bloco"><h4>Em palavras simples</h4><p>${esc(a.simples)}</p></div>
     <div class="analogia">${esc(a.analogia)}</div>
-    <div class="bloco"><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div>
-    <div class="bloco"><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div>
+    ${a.impacto?`<div class="bloco"><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div>`:''}
+    ${a.correcao?`<div class="bloco"><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div>`:''}
+    ${a.tecnico?`<div class="bloco"><h4>Detalhe técnico</h4><p>${esc(a.tecnico)}</p></div>`:''}
     <div class="bloco"><h4>Onde está</h4><div class="onde"><div>${esc(a.onde)}</div>${ev}</div></div>
   </div>`;
 }
@@ -214,7 +216,7 @@ function cena(){
   if(a.abertura){
     el.className = 'cena';
     el.innerHTML = `<h2>${esc(D.projeto)}</h2><p class="grande">Nível de atenção: <b>${esc(D.nivel)}</b></p>
-      <p class="grande">${c.alta} alta, ${c.media} média, ${c.baixa} baixa prioridade. ${c.ok} boas práticas encontradas.</p>
+      <p class="grande">${c.critica} crítica, ${c.alta} alta, ${c.media} média, ${c.baixa} baixa prioridade. ${c.ok} boas práticas encontradas.</p>
       <p class="grande" style="color:var(--muted)">Use as setas do teclado para avançar.</p>`;
     return;
   }
@@ -223,7 +225,7 @@ function cena(){
     <h2>${esc(a.titulo)}</h2>
     <p class="grande">${esc(a.simples)}</p>
     <div class="analogia grande">${esc(a.analogia)}</div>
-    <div class="par"><div><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div><div><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div></div>`;
+    ${a.impacto||a.correcao?`<div class="par"><div><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div><div><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div></div>`:''}`;
   el.scrollTop = 0;
 }
 const abrir = () => { $('#apr').classList.add('on'); pos = 0; cena(); $('#aprProx').focus(); };

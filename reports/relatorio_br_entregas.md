@@ -6,9 +6,9 @@
 |---|---|
 | CRITICAL | 2 |
 | HIGH | 1 |
-| MEDIUM | 4 |
-| LOW | 9 |
-| INFO | 1 |
+| MEDIUM | 5 |
+| LOW | 13 |
+| INFO | 3 |
 
 ## [CRITICAL] DC002 — Nenhuma autenticação configurada explicitamente para o n8n
 
@@ -45,6 +45,13 @@
 - **Arquivo:** `ordem-de-entrega-br-entregas.json` (nodes[On form submission1])
 - **Descrição:** O node 'On form submission1' (n8n-nodes-base.formTrigger) no workflow 'Ordem de Entrega — BR Entregas' recebe submissões de qualquer pessoa na internet (é o ponto 'Solicitação' do fluxo) sem CAPTCHA, autenticação ou limite de taxa configurado. Isso permite spam de ordens de entrega falsas, consumo do limite de requisições dos serviços externos (ViaCEP/Nominatim/OSRM) e possível DoS no pipeline de precificação.
 - **Recomendação:** Adicione um CAPTCHA no formulário público, restrinja por IP/rate limit no proxy reverso, ou exija um token de convite para clientes cadastrados.
+
+## [MEDIUM] N8N010 — Formulário coleta dados pessoais sem aviso de privacidade
+
+- **Arquivo:** `ordem-de-entrega-br-entregas.json` (nodes[On form submission1])
+- **Descrição:** O formulário 'On form submission1' do workflow 'Ordem de Entrega — BR Entregas' pede 7 campos pessoais (de quem solicita e de quem recebe) e sua descrição não informa finalidade, prazo de guarda nem contato do responsável, como a LGPD exige.
+- **Evidência:** `Campos: Nome do solicitante, CEP de Origem, Endereço completo de Origem, CEP de Destino, Endereço completo de Destino, Referencia, Nome do destinatario`
+- **Recomendação:** Inclua no formulário um texto curto de privacidade (finalidade, prazo de guarda, contato) e registre a base legal, por exemplo execução de contrato.
 
 ## [MEDIUM] N8N002 — Campos de formulário interpolados em HTML de e-mail sem escaping
 
@@ -88,6 +95,27 @@
 - **Descrição:** A chamada `requests.get(...)` na linha 7 não está protegida por try/except. Uma falha de rede/DNS ou uma resposta não-JSON derruba o processo com um stack trace, o que é especialmente ruim se este código for chamado a partir de um serviço/API voltado ao usuário.
 - **Recomendação:** Envolva as chamadas de rede em try/except tratando erros de conexão e de parsing de JSON, retornando uma mensagem de erro apropriada.
 
+## [LOW] DC006 — Imagens Docker sem versão fixa
+
+- **Arquivo:** `docker-compose.yaml` (services.*.image)
+- **Descrição:** Os serviços a seguir usam imagens sem tag de versão (ou com `latest`), então cada `docker compose pull` pode trazer uma versão diferente: n8n: n8nio/n8n; waha: devlikeapro/waha.
+- **Evidência:** `n8n: n8nio/n8n; waha: devlikeapro/waha`
+- **Recomendação:** Fixe a versão de cada imagem (ex.: n8nio/n8n:1.x) e atualize de forma planejada.
+
+## [LOW] DC007 — Sessão do WhatsApp guardada em disco e motor não oficial
+
+- **Arquivo:** `docker-compose.yaml` (services.waha)
+- **Descrição:** O serviço 'waha' usa volume de sessão (waha_sessions:/app/.sessions) e motor NOWEB (conexão não oficial). Quem copiar o volume assume a sessão do WhatsApp sem precisar de senha, e o uso não oficial pode levar ao bloqueio do número.
+- **Evidência:** `waha_sessions:/app/.sessions, WHATSAPP_DEFAULT_ENGINE=NOWEB`
+- **Recomendação:** Restrinja o acesso ao servidor, faça backup criptografado do volume e avalie a API oficial (WhatsApp Business Cloud) se o número for crítico.
+
+## [LOW] N8N011 — Planilha pode interpretar texto do formulário como fórmula
+
+- **Arquivo:** `ordem-de-entrega-br-entregas.json` (nodes[Append row in sheet])
+- **Descrição:** O node 'Append row in sheet' grava dados do formulário no Google Sheets sem definir o formato de célula como RAW. Com USER_ENTERED, um texto iniciado por = vira fórmula (injeção de fórmula).
+- **Evidência:** `options.cellFormat não definido`
+- **Recomendação:** Defina Options > Cell Format = RAW no node, ou prefixe com apóstrofo os valores que começam com = + - @.
+
 ## [LOW] N8N004 — Chamada HTTP em Code node sem timeout configurado
 
 - **Arquivo:** `ordem-de-entrega-br-entregas.json` (nodes[Distancia de rodagem].parameters.jsCode)
@@ -105,6 +133,27 @@
 - **Arquivo:** `ordem-de-entrega-br-entregas.json` (nodes[Send an Email1].parameters.toEmail)
 - **Descrição:** O campo 'toEmail' do node 'Send an Email1' contém um endereço de e-mail fixo ('testepedropython@gmail.com') salvo dentro do arquivo de workflow, que normalmente é compartilhado/versionado em repositórios de projeto. Isso vaza informação de contato e facilita phishing direcionado.
 - **Recomendação:** Parametrize o e-mail via variável de ambiente do n8n ou credencial, em vez de deixá-lo em texto plano no export do workflow.
+
+## [LOW] N8N012 — Falhas no workflow não geram aviso nem registro
+
+- **Arquivo:** `ordem-de-entrega-br-entregas.json` (settings.errorWorkflow)
+- **Descrição:** O workflow 'Ordem de Entrega — BR Entregas' não define errorWorkflow nem tratamento de erro nos nodes. Se uma consulta externa ou o envio de e-mail falhar, a execução para e o pedido pode ficar sem registro.
+- **Evidência:** `sem errorWorkflow; nenhum node com onError`
+- **Recomendação:** Crie um workflow de erro que avise o operador e grave o pedido antes de enviar o e-mail.
+
+## [INFO] X001 — WhatsApp aponta para um webhook que não existe nos workflows
+
+- **Arquivo:** `docker-compose.yaml` (services.waha.environment.WHATSAPP_HOOK_URL)
+- **Descrição:** O serviço 'waha' envia as mensagens recebidas para /webhook/whatsapp-incoming, mas nenhum workflow analisado tem um node Webhook com esse caminho. A integração parece incompleta.
+- **Evidência:** `/webhook/whatsapp-incoming`
+- **Recomendação:** Crie o webhook e valide a origem das chamadas com um segredo compartilhado (header ou HMAC).
+
+## [INFO] N8N013 — Tabela de preços com todos os valores em zero
+
+- **Arquivo:** `ordem-de-entrega-br-entregas.json` (Code node de tarifas)
+- **Descrição:** A tabela de tarifas tem 17 faixas com valor_cliente 0; todo pedido sai com valor e margem zerados.
+- **Evidência:** `17 linhas com valor_cliente: 0`
+- **Recomendação:** Preencha a tabela antes de apresentar, ou use valores fictícios identificados como exemplo.
 
 ## [INFO] N8N005 — Dados pessoais de clientes/destinatários persistidos em serviço de terceiros
 
