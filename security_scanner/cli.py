@@ -32,6 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=SEVERITY_ORDER,
         help="Encerra com código de saída != 0 se houver algum achado nessa severidade ou mais crítico (útil em CI).",
     )
+    parser.add_argument("--title", help="Nome do projeto exibido no painel HTML (formato html).")
     parser.add_argument("--no-color", action="store_true", help="Desativa cores no formato console.")
     return parser
 
@@ -41,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     result = scan_project(args.path)
+    result.title = args.title or ""
     renderer = RENDERERS[args.format]
 
     if args.format == "console":

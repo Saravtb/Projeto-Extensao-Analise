@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict
+from datetime import date
+from pathlib import Path
 
+from .explain import EXPLAIN
 from .models import SEVERITY_ORDER, ScanResult
 
 SEVERITY_COLOR = {
@@ -80,12 +84,65 @@ def render_json(result: ScanResult) -> str:
         "files_scanned": result.files_scanned,
         "summary": result.counts_by_severity(),
         "findings": [asdict(f) for f in result.sorted_findings()],
+        "strengths": result.strengths,
+        "flow": result.flow,
     }
     return json.dumps(payload, ensure_ascii=False, indent=2)
+
+
+# ---------------------------------------------------------------- painel HTML
+_SEV_MAP = {"CRITICAL": "critica", "HIGH": "alta", "MEDIUM": "media", "LOW": "baixa", "INFO": "info"}
+_EMAIL = re.compile(r"([\w.+-])[\w.+-]*@([\w-]+\.[\w.]+)")
+
+
+def _clean(text: str) -> str:
+    """Mascara e-mails e troca travessões do texto técnico por vírgulas."""
+    return _EMAIL.sub(r"\1***@\2", str(text)).replace(" \u2014 ", ", ")
+
+
+def build_dashboard_data(result: ScanResult) -> dict:
+    """Converte o resultado do scanner no formato usado pelo painel (achados agrupados por regra)."""
+    grupos: dict[str, list] = {}
+    for f in result.sorted_findings():
+        grupos.setdefault(f.rule_id, []).append(f)
+
+    achados = []
+    for rule_id, fs in grupos.items():
+        f = fs[0]
+        cat, simples, analogia, impacto = EXPLAIN.get(rule_id, ("Geral", f.description, "", ""))
+        evid = []
+        for x in fs:
+            evid.append(f"{x.file} ({x.location})")
+            if x.evidence:
+                evid.append(x.evidence)
+        achados.append({
+            "id": rule_id, "severidade": _SEV_MAP.get(f.severity, "info"), "categoria": cat,
+            "titulo": _clean(f.title), "onde": f.file, "simples": _clean(simples), "analogia": analogia,
+            "impacto": _clean(impacto), "correcao": _clean(f.recommendation), "tecnico": _clean(f.description),
+            "evidencia": [_clean(e) for e in evid],
+            "certeza": "a confirmar" if any(x.certainty == "a confirmar" for x in fs) else "confirmada",
+        })
+    for s in result.strengths:
+        achados.append({**s, "severidade": "ok", "tecnico": "", "certeza": "confirmada"})
+
+    contagem = {k: sum(1 for a in achados if a["severidade"] == k) for k in ("critica", "alta", "media", "baixa", "info", "ok")}
+    nivel = "crítico" if contagem["critica"] else "alto" if contagem["alta"] else "médio" if contagem["media"] else "baixo"
+    return {
+        "projeto": result.title or Path(result.target).resolve().name, "data": date.today().isoformat(),
+        "resumo": {"arquivos": result.files_scanned}, "contagem": contagem, "nivel": nivel,
+        "fluxo": result.flow or {"etapas": [], "infra": []}, "achados": achados,
+    }
+
+
+def render_html(result: ScanResult) -> str:
+    modelo = (Path(__file__).parent / "templates" / "painel.html").read_text(encoding="utf-8")
+    carga = json.dumps(build_dashboard_data(result), ensure_ascii=False).replace("</", "<\\/")
+    return modelo.replace("__DADOS__", carga)
 
 
 RENDERERS = {
     "console": render_console,
     "markdown": render_markdown,
     "json": render_json,
+    "html": render_html,
 }

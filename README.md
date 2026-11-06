@@ -31,6 +31,9 @@ python3 -m security_scanner sample_target
 # Saída em Markdown, salva em arquivo
 python3 -m security_scanner sample_target --format markdown --output reports/relatorio.md
 
+# Painel HTML em linguagem simples, para apresentar a quem não é da área
+python3 -m security_scanner sample_target --format html --title "BR Entregas" --output reports/painel_br_entregas.html
+
 # Saída em JSON (para integrar com outra ferramenta/CI)
 python3 -m security_scanner sample_target --format json
 
@@ -44,6 +47,19 @@ Entregas (`docker-compose.yaml`, `api.py` e o export do workflow n8n
 ferramenta. O relatório gerado a partir dela está em
 [`reports/relatorio_br_entregas.md`](reports/relatorio_br_entregas.md).
 
+## Painel HTML para apresentação
+
+`--format html` gera um arquivo único que abre direto no navegador, pensado para público
+sem formação em cibersegurança: mostra por onde os dados passam (com os dados pessoais e os
+serviços externos destacados), as portas abertas, e cada achado com explicação simples,
+analogia, o que pode acontecer, como corrigir e onde está. O botão "Modo apresentação" mostra
+um achado por tela (setas do teclado, Esc para sair). E-mails aparecem mascarados.
+Achados que dependem de algo fora do repositório (por exemplo o `.env`) aparecem como
+"a confirmar". As explicações ficam em `security_scanner/explain.py`. Exemplo pronto em
+[`reports/painel_br_entregas.html`](reports/painel_br_entregas.html).
+
+Testes: `python3 -m unittest discover tests`.
+
 ## O que a ferramenta verifica
 
 ### Docker Compose (`security_scanner/checks/docker_compose.py`)
@@ -54,6 +70,8 @@ ferramenta. O relatório gerado a partir dela está em
 | DC003 | MEDIUM | Serviço publicado no host sem nenhum proxy reverso/TLS na stack |
 | DC004 | CRITICAL | Gateway de WhatsApp (WAHA) sem `WAHA_API_KEY`/`WHATSAPP_API_KEY` |
 | DC005 | HIGH | Segredo aparentemente em texto plano em `environment:` |
+| DC006 | LOW | Imagem Docker sem versão fixa (`latest` ou sem tag) |
+| DC007 | LOW | Sessão do WhatsApp em volume e motor não oficial (NOWEB) |
 | DC008 | MEDIUM | Banco de dados na mesma rede que serviço exposto publicamente |
 
 ### Workflows n8n (`security_scanner/checks/n8n_workflow.py`)
@@ -66,6 +84,11 @@ ferramenta. O relatório gerado a partir dela está em
 | N8N005 | INFO | Dados pessoais persistidos em serviço externo (LGPD) |
 | N8N006 | LOW | E-mail real hardcoded no workflow versionado |
 | N8N008 | HIGH | Segredo aparentemente em texto plano nos parâmetros de um node |
+| N8N010 | MEDIUM | Formulário coleta dados pessoais sem aviso de privacidade (LGPD) |
+| N8N011 | LOW | Google Sheets sem `cellFormat: RAW` (injeção de fórmula), a confirmar |
+| N8N012 | LOW | Workflow sem tratamento de erro (`errorWorkflow`/`onError`) |
+| N8N013 | INFO | Tabela de preços com todos os valores em zero |
+| X001 | INFO | WAHA aponta para um webhook que não existe nos workflows (entre arquivos) |
 
 ### Scripts Python (`security_scanner/checks/python_code.py`, via `ast`)
 | Regra | Severidade | O que detecta |
@@ -127,8 +150,12 @@ security_scanner/        # pacote da ferramenta
   checks/                 # uma checagem por tipo de arquivo
   models.py               # Finding / ScanResult
   scanner.py              # percorre o diretório e aplica as checagens
-  report.py               # renderiza console / markdown / json
+  report.py               # renderiza console / markdown / json / html
+  explain.py              # explicações em linguagem simples (painel HTML)
+  flow.py                 # fluxo e serviços Docker para o painel
+  templates/painel.html   # modelo do painel
   cli.py                  # argparse + entrypoint
 sample_target/            # cópia do projeto BR Entregas usada como exemplo
-reports/                  # relatório gerado a partir do sample_target
+reports/                  # relatório e painel gerados a partir do sample_target
+tests/                    # testes de fumaça
 ```

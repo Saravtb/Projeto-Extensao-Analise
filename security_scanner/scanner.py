@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 
 from .checks import ALL_CHECKS
+from .checks.hardening import check_project, find_strengths
+from .flow import build_flow
 from .models import ScanResult
 
 DEFAULT_IGNORED_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".pytest_cache"}
@@ -28,6 +30,7 @@ def _iter_project_files(root: str):
 
 def scan_project(root: str) -> ScanResult:
     result = ScanResult(target=root)
+    contents: dict[str, str] = {}
 
     for full_path in _iter_project_files(root):
         try:
@@ -38,9 +41,14 @@ def scan_project(root: str) -> ScanResult:
 
         result.files_scanned += 1
         rel_path = os.path.relpath(full_path, root)
+        contents[rel_path] = content
 
         for check in ALL_CHECKS:
             for finding in check(rel_path, content):
                 result.add(finding)
 
+    for finding in check_project(contents):
+        result.add(finding)
+    result.strengths = find_strengths(contents, result.findings)
+    result.flow = build_flow(contents)
     return result
