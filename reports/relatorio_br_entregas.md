@@ -125,13 +125,13 @@
 ## [LOW] N8N006 — Endereço de e-mail real hardcoded no workflow versionado
 
 - **Arquivo:** `ordem-de-entrega-br-entregas.json` (nodes[Send an Email1].parameters.fromEmail)
-- **Descrição:** O campo 'fromEmail' do node 'Send an Email1' contém um endereço de e-mail fixo ('t***@gmail.com') salvo dentro do arquivo de workflow, que normalmente é compartilhado/versionado em repositórios de projeto. Isso vaza informação de contato e facilita phishing direcionado.
+- **Descrição:** O campo 'fromEmail' do node 'Send an Email1' contém um endereço de e-mail fixo ('c***@exemplo.com.br') salvo dentro do arquivo de workflow, que normalmente é compartilhado/versionado em repositórios de projeto. Isso vaza informação de contato e facilita phishing direcionado.
 - **Recomendação:** Parametrize o e-mail via variável de ambiente do n8n ou credencial, em vez de deixá-lo em texto plano no export do workflow.
 
 ## [LOW] N8N006 — Endereço de e-mail real hardcoded no workflow versionado
 
 - **Arquivo:** `ordem-de-entrega-br-entregas.json` (nodes[Send an Email1].parameters.toEmail)
-- **Descrição:** O campo 'toEmail' do node 'Send an Email1' contém um endereço de e-mail fixo ('t***@gmail.com') salvo dentro do arquivo de workflow, que normalmente é compartilhado/versionado em repositórios de projeto. Isso vaza informação de contato e facilita phishing direcionado.
+- **Descrição:** O campo 'toEmail' do node 'Send an Email1' contém um endereço de e-mail fixo ('c***@exemplo.com.br') salvo dentro do arquivo de workflow, que normalmente é compartilhado/versionado em repositórios de projeto. Isso vaza informação de contato e facilita phishing direcionado.
 - **Recomendação:** Parametrize o e-mail via variável de ambiente do n8n ou credencial, em vez de deixá-lo em texto plano no export do workflow.
 
 ## [LOW] N8N012 — Falhas no workflow não geram aviso nem registro
