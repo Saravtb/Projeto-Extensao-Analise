@@ -118,39 +118,41 @@ details[open] .mais::after{display:none}
 .fig figcaption{margin-top:8px;font-size:1.05rem}
 @media (max-width:760px){.ilus{grid-template-columns:1fr}}
 
-/* modo apresentacao: uma ideia por tela */
-#apr{position:fixed;inset:0;background:var(--etq);display:none;flex-direction:column;z-index:10}
-#apr.on{display:flex}
-#apr .barra-apr{display:flex;justify-content:space-between;align-items:center;padding:10px 28px;border-bottom:2px solid var(--tinta);gap:16px}
-#apr .nav{display:flex;gap:8px;align-items:center}
-#apr .nav button{background:#fff;border:2px solid var(--tinta);border-radius:4px;padding:6px 16px;font-weight:700}
-#apr .cena{flex:1;min-height:0;overflow:hidden;padding:2vh 5vw;display:flex;align-items:center;justify-content:center}
-#apr .fit{width:100%;font-size:20px;display:grid;grid-template-columns:minmax(0,1fr) 36em;gap:1em 2.2em;align-items:center}
-body.noscroll{overflow:hidden}
-#apr .tarja .cod{font-size:1.7em}#apr .tarja span{font-size:.8em}#apr .conf{font-size:.8em}
-#apr .txt{display:flex;flex-direction:column;gap:.9em}
-#apr .vis .ilus{grid-template-columns:1fr}
-#apr .vis .ilus.um{grid-template-columns:1fr}
-#apr .vis .ilus{gap:22px}
-#apr .vis .fig svg{width:100%;height:auto}
-#apr .fig .rot{font-size:1.1em}#apr .fig figcaption{font-size:1.05em}
-
-#apr .etiq-apr{display:flex;align-items:center;gap:12px}
-#apr .tarja{border-radius:3px;flex-direction:row;align-items:baseline;gap:12px;padding:4px 14px}
-#apr h2{font-size:2.7em;line-height:.98;margin:0;max-width:22em}
-#apr .grande{font-size:1.3em;margin:0;max-width:44em}
-#apr .corrige{font-size:1.1em;max-width:50em;padding:8px 14px;background:var(--papel);border-radius:3px}
-#apr .corrige b{font-weight:700}
-#apr .analogia{font-size:1.2em;margin-top:0}
-#apr.abre{background:var(--tinta);color:#fff}
-#apr.abre .barra-apr{background:var(--tinta);border-color:#3a414b;color:#fff}
+/* modo apresentacao: palco fixo de 720 px de altura, escalado de uma vez so.
+   Todos os slides usam os mesmos tamanhos, como num programa de slides. */
+#apr{position:fixed;inset:0;background:#fff;display:none;z-index:10;overflow:hidden}
+#apr.on{display:block}
+#apr.abre{background:var(--tinta)}
+#palco{position:absolute;left:0;top:0;height:720px;transform-origin:0 0;display:flex;flex-direction:column;background:#fff;color:var(--tinta)}
+#apr.abre #palco{background:var(--tinta);color:#fff}
+#palco .fita{height:12px;flex:none}
+.barra-apr{flex:none;height:56px;display:flex;justify-content:space-between;align-items:center;padding:0 56px;border-bottom:2px solid var(--tinta);font-size:18px}
+#apr.abre .barra-apr{border-color:#3a414b}
+.nav{display:flex;gap:8px}
+.nav button{background:#fff;color:var(--tinta);border:2px solid var(--tinta);border-radius:4px;padding:4px 16px;font-weight:700;font-size:16px}
 #apr.abre .nav button{background:var(--fita);border-color:var(--fita)}
-#apr.abre .fit{grid-template-columns:1fr}
-#apr .abertura h2{font-size:4.2em;line-height:.92}
-#apr .abertura{display:flex;flex-direction:column;gap:20px}
-#apr.abre .grande{color:#e6e9ed}
-#apr .chips-ab{display:flex;gap:10px;flex-wrap:wrap}
-#apr .chips-ab span{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:1.6em;padding:2px 16px;border-radius:3px;color:#fff}
+#cena{flex:1;min-height:0;padding:18px 56px;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 580px;gap:0 48px}
+#cena.capa{grid-template-columns:minmax(0,1fr) 400px;gap:0 64px}
+#cena .txt{display:flex;flex-direction:column;gap:14px;font-size:calc(22px * var(--t,1))}
+#cena .etiq-apr{display:flex;align-items:center;gap:12px}
+#cena .tarja{flex-direction:row;align-items:baseline;gap:10px;padding:4px 14px;border-radius:3px}
+#cena .tarja .cod{font-size:34px}#cena .tarja span{font-size:17px}
+#cena .conf{font-size:15px}
+#cena h2{font-size:calc(42px * var(--t,1));line-height:1;margin:0;font-weight:800;text-wrap:balance}
+#cena .grande{font-size:1em;margin:0}
+#cena .analogia{font-size:.92em;margin:0}
+#cena .corrige{font-size:.82em;margin:0;padding:10px 14px;background:var(--papel);border-radius:3px}
+#cena .vis .ilus{grid-template-columns:1fr;gap:14px}
+#cena .vis .fig svg{width:100%;height:auto}
+#cena .fig .rot{font-size:19px}#cena .fig figcaption{font-size:16px;margin-top:5px}
+/* capa */
+#cena.capa .tit-capa{display:flex;flex-direction:column;gap:22px}
+#cena.capa .proj-capa{font-size:24px;font-weight:600;color:#aab3bf;margin:0}
+#cena.capa h1{font-size:104px;line-height:.92;margin:0;color:#fff;text-wrap:balance}
+#cena.capa .dica{font-size:18px;color:#aab3bf;margin:0}
+#cena.capa .etq{box-shadow:10px 10px 0 var(--fita)}
+#cena.capa .etq li{font-size:20px}
+@media print{#apr{display:none!important}}
 @media (prefers-reduced-motion:no-preference){details.vol[open] .corpo{animation:abre .18s ease-out}@keyframes abre{from{opacity:.4}to{opacity:1}}}
 @media print{.btn,.filtros,#apr,.acoes{display:none!important}}
 </style>
@@ -205,16 +207,18 @@ body.noscroll{overflow:hidden}
 </main>
 
 <div id="apr" role="dialog" aria-modal="true" aria-label="Apresentação">
-  <div class="fita"></div>
-  <div class="barra-apr">
-    <span id="aprPos"></span>
-    <div class="nav">
-      <button id="aprAnt">Anterior</button>
-      <button id="aprProx">Próximo</button>
-      <button id="aprFim">Sair (Esc)</button>
+  <div id="palco">
+    <div class="fita"></div>
+    <div class="barra-apr">
+      <span id="aprPos"></span>
+      <div class="nav">
+        <button id="aprAnt">Anterior</button>
+        <button id="aprProx">Próximo</button>
+        <button id="aprFim">Sair (Esc)</button>
+      </div>
     </div>
+    <div id="cena"></div>
   </div>
-  <div class="cena" id="cena"></div>
 </div>
 
 <script>
@@ -314,26 +318,34 @@ document.addEventListener('click', ev => {
 // apresentacao
 const cenas = [{abertura:true}].concat(D.achados);
 let pos = 0;
+const placarHTML = () => ORDEM.filter(k => c[k]).map(k => `<li><span class="chip" style="background:${COR[k]}"></span><b>${c[k]}</b><span>${SEV[k]}</span></li>`).join('');
+const barraHTML = () => D.achados.filter(a => a.severidade !== 'ok').sort((x,y) => RANK[x.severidade]-RANK[y.severidade]).map(a => `<span style="width:${PESO[a.severidade]}px;background:${COR[a.severidade]}"></span>`).join('');
 function desenha(){
   const a = cenas[pos], el = $('#cena');
   $('#aprPos').textContent = `${pos+1} de ${cenas.length}`;
   $('#apr').classList.toggle('abre', !!a.abertura);
+  el.classList.toggle('capa', !!a.abertura);
+  el.style.setProperty('--t', 1);
   if (a.abertura) {
-    el.innerHTML = `<div class="fit solo"><div class="abertura"><p class="grande">${esc(D.projeto)}</p><h2>${esc($('#titulo').textContent)}</h2>
-      <p class="grande">Nível de atenção: <b>${esc(SEVN[{crítico:'critica',alto:'alta',médio:'media',baixo:'baixa'}[D.nivel]] || D.nivel)}</b></p>
-      <div class="chips-ab">${ORDEM.filter(k=>c[k]).map(k=>`<span class="s-${k}">${c[k]} ${SEV[k].toLowerCase()}</span>`).join('')}</div>
-      <p class="grande" style="color:#aab3bf;font-size:1rem">Use as setas do teclado para avançar.</p></div></div>`;
-    ajusta(); return;
+    el.innerHTML = `<div class="tit-capa"><p class="proj-capa">${esc(D.projeto)}</p><h1>${esc($('#titulo').textContent)}</h1><p class="dica">Use as setas do teclado para avançar.</p></div>
+      <aside class="etq"><div class="etq-topo"><small>Nível de atenção</small><b>${esc(D.nivel.charAt(0).toUpperCase()+D.nivel.slice(1))}</b></div><ul>${placarHTML()}</ul><div class="barra">${barraHTML()}</div><p class="cod-rem">${esc($('#codRem').textContent)}</p></aside>`;
+    return;
   }
-  el.innerHTML = `<div class="fit"><div class="txt"><div class="etiq-apr"><div class="tarja s-${a.severidade}"><span class="cod">${esc(a.id)}</span><span>${SEV[a.severidade]}</span></div>${a.certeza==='a confirmar'?'<span class="conf">a confirmar</span>':''}</div>
+  el.innerHTML = `<div class="txt"><div class="etiq-apr"><div class="tarja s-${a.severidade}"><span class="cod">${esc(a.id)}</span><span>${SEV[a.severidade]}</span></div>${a.certeza==='a confirmar'?'<span class="conf">a confirmar</span>':''}</div>
     <h2>${esc(a.titulo)}</h2>
     <p class="grande">${esc(a.simples)}</p>
     ${a.analogia ? `<p class="analogia">${esc(a.analogia)}</p>` : ''}
     ${a.correcao ? `<p class="corrige"><b>Como corrigir:</b> ${esc(a.correcao)}</p>` : ''}</div>
-    <div class="vis">${ilustra(a.id, a.severidade, true)}</div></div>`;
-  ajusta();
+    <div class="vis">${ilustra(a.id, a.severidade, true)}</div>`;
+  recorta();
+  // cenas muito altas: reduz so a largura do desenho (centralizado), nunca o texto
+  const vis = el.querySelector('.vis');
+  let v = 100;
+  while (el.scrollHeight > el.clientHeight + 1 && v > 62) { v -= 3; vis.style.width = v + '%'; vis.style.justifySelf = 'center'; }
+  // so se o texto passar do espaco, reduz a coluna de texto (limite de 78%)
+  let t = 1;
+  while (el.scrollHeight > el.clientHeight + 1 && t > 0.78) { t = Math.round((t - 0.03) * 100) / 100; el.style.setProperty('--t', t); }
 }
-// reduz o conteudo ate caber inteiro na tela, sem rolagem e sem corte
 // recorta cada quadro ao tamanho do desenho para nao sobrar espaco vazio
 function recorta(){
   const svgs = [...document.querySelectorAll('#cena .fig svg')];
@@ -351,26 +363,19 @@ function recorta(){
     const r = sv.firstElementChild; r.setAttribute('y', y0+1.5); r.setAttribute('height', (y1-y0)-3);
   });
 }
-function ajusta(){
-  recorta();
-  const cena = $('#cena'), f = cena.querySelector('.fit');
-  if (!f || !$('#apr').classList.contains('on')) return;
-  const txt = f.querySelector('.txt');
-  const altMax = cena.clientHeight * 0.94, larg = cena.clientWidth - cena.clientWidth * 0.1;
-  const cabe = px => {
-    f.style.fontSize = px + 'px';
-    if (f.offsetHeight > altMax) return false;
-    if (txt && txt.clientWidth < px * 15) return false;
-    return f.scrollWidth <= larg + 1;
-  };
-  let lo = 9, hi = f.classList.contains('solo') ? 40 : 46;
-  for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; if (cabe(m)) lo = m; else hi = m; }
-  f.style.fontSize = lo + 'px';
+// escala o palco para a tela: altura fixa de 720, largura acompanha a janela
+function palco(){
+  const p = $('#palco'), vw = innerWidth, vh = innerHeight;
+  const s = Math.min(vh / 720, vw / 1180);
+  p.style.width = (vw / s) + 'px';
+  p.style.transform = `scale(${s})`;
+  p.style.top = ((vh - 720 * s) / 2) + 'px';
+  if ($('#apr').classList.contains('on') && !cenas[pos].abertura) desenha();
 }
-window.addEventListener('resize', ajusta);
+window.addEventListener('resize', palco);
 function abrir(id){
   const i = id ? cenas.findIndex(x => x.id === id) : 0;
-  pos = i > 0 ? i : 0; $('#apr').classList.add('on'); document.body.classList.add('noscroll'); desenha(); $('#aprProx').focus();
+  pos = i > 0 ? i : 0; $('#apr').classList.add('on'); document.body.classList.add('noscroll'); palco(); desenha(); $('#aprProx').focus();
 }
 const fechar = () => { $('#apr').classList.remove('on'); document.body.classList.remove('noscroll'); $('#btnApr').focus(); };
 const mover = d => { pos = Math.max(0, Math.min(cenas.length-1, pos+d)); desenha(); };
