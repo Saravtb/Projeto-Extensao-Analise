@@ -124,13 +124,14 @@ details[open] .mais::after{display:none}
 #apr .barra-apr{display:flex;justify-content:space-between;align-items:center;padding:10px 28px;border-bottom:2px solid var(--tinta);gap:16px}
 #apr .nav{display:flex;gap:8px;align-items:center}
 #apr .nav button{background:#fff;border:2px solid var(--tinta);border-radius:4px;padding:6px 16px;font-weight:700}
-#apr .cena{flex:1;overflow:auto;padding:28px 5vw;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:34px 48px;align-content:center;align-items:center}
+#apr .cena{flex:1;min-height:0;overflow:hidden;padding:2vh 5vw;display:flex;align-items:center;justify-content:center}
+#apr .fit{width:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:3vh 48px;align-items:center}
 #apr .txt{display:flex;flex-direction:column;gap:16px}
 #apr .vis .ilus{grid-template-columns:1fr}
 #apr .vis .ilus.um{grid-template-columns:1fr}
 #apr .vis .ilus{gap:22px}
 #apr .vis .fig svg{width:100%;height:auto}
-@media (max-width:980px){#apr .cena{grid-template-columns:1fr}}
+@media (max-width:980px){#apr .fit{grid-template-columns:1fr}}
 #apr .etiq-apr{display:flex;align-items:center;gap:12px}
 #apr .tarja{border-radius:3px;flex-direction:row;align-items:baseline;gap:12px;padding:4px 14px}
 #apr h2{font-size:clamp(1.9rem,3.6vw,3.1rem);line-height:.98;margin:0;max-width:22em}
@@ -141,7 +142,7 @@ details[open] .mais::after{display:none}
 #apr.abre{background:var(--tinta);color:#fff}
 #apr.abre .barra-apr{background:var(--tinta);border-color:#3a414b;color:#fff}
 #apr.abre .nav button{background:var(--fita);border-color:var(--fita)}
-#apr.abre .cena{grid-template-columns:1fr;align-content:center}
+#apr.abre .fit{grid-template-columns:1fr}
 #apr .abertura h2{font-size:clamp(3rem,9vw,6.6rem);line-height:.92}
 #apr .abertura{display:flex;flex-direction:column;gap:20px}
 #apr.abre .grande{color:#e6e9ed}
@@ -315,23 +316,35 @@ function desenha(){
   $('#aprPos').textContent = `${pos+1} de ${cenas.length}`;
   $('#apr').classList.toggle('abre', !!a.abertura);
   if (a.abertura) {
-    el.innerHTML = `<div class="abertura"><p class="grande">${esc(D.projeto)}</p><h2>${esc($('#titulo').textContent)}</h2>
+    el.innerHTML = `<div class="fit"><div class="abertura"><p class="grande">${esc(D.projeto)}</p><h2>${esc($('#titulo').textContent)}</h2>
       <p class="grande">Nível de atenção: <b>${esc(SEVN[{crítico:'critica',alto:'alta',médio:'media',baixo:'baixa'}[D.nivel]] || D.nivel)}</b></p>
       <div class="chips-ab">${ORDEM.filter(k=>c[k]).map(k=>`<span class="s-${k}">${c[k]} ${SEV[k].toLowerCase()}</span>`).join('')}</div>
-      <p class="grande" style="color:#aab3bf;font-size:1rem">Use as setas do teclado para avançar.</p></div>`;
-    return;
+      <p class="grande" style="color:#aab3bf;font-size:1rem">Use as setas do teclado para avançar.</p></div></div>`;
+    ajusta(); return;
   }
-  el.innerHTML = `<div class="txt"><div class="etiq-apr"><div class="tarja s-${a.severidade}"><span class="cod">${esc(a.id)}</span><span>${SEV[a.severidade]}</span></div>${a.certeza==='a confirmar'?'<span class="conf">a confirmar</span>':''}</div>
+  el.innerHTML = `<div class="fit"><div class="txt"><div class="etiq-apr"><div class="tarja s-${a.severidade}"><span class="cod">${esc(a.id)}</span><span>${SEV[a.severidade]}</span></div>${a.certeza==='a confirmar'?'<span class="conf">a confirmar</span>':''}</div>
     <h2>${esc(a.titulo)}</h2>
     <p class="grande">${esc(a.simples)}</p>
     ${a.analogia ? `<p class="analogia">${esc(a.analogia)}</p>` : ''}
     ${a.correcao ? `<p class="corrige"><b>Como corrigir:</b> ${esc(a.correcao)}</p>` : ''}</div>
-    <div class="vis">${ilustra(a.id, a.severidade, true)}</div>`;
-  el.scrollTop = 0;
+    <div class="vis">${ilustra(a.id, a.severidade, true)}</div></div>`;
+  ajusta();
 }
+// reduz o conteudo ate caber inteiro na tela, sem rolagem e sem corte
+function ajusta(){
+  const cena = $('#cena'), f = cena.querySelector('.fit');
+  if (!f || !$('#apr').classList.contains('on')) return;
+  f.style.transform = 'none';
+  const alt = cena.clientHeight * 0.96;
+  const z = Math.min(1, alt / f.offsetHeight);
+  f.style.transformOrigin = 'center center';
+  f.style.transform = z < 1 ? `scale(${z})` : 'none';
+  f.dataset.z = z.toFixed(2);
+}
+window.addEventListener('resize', ajusta);
 function abrir(id){
   const i = id ? cenas.findIndex(x => x.id === id) : 0;
-  pos = i > 0 ? i : 0; desenha(); $('#apr').classList.add('on'); $('#aprProx').focus();
+  pos = i > 0 ? i : 0; $('#apr').classList.add('on'); desenha(); $('#aprProx').focus();
 }
 const fechar = () => { $('#apr').classList.remove('on'); $('#btnApr').focus(); };
 const mover = d => { pos = Math.max(0, Math.min(cenas.length-1, pos+d)); desenha(); };
