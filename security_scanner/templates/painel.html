@@ -22,25 +22,29 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var
 /* assinatura: fita de aviso, usada uma vez em cada tela */
 .fita{height:12px;background:repeating-linear-gradient(135deg,var(--fita) 0 16px,var(--tinta) 16px 32px)}
 
-.topo-in{max-width:1120px;margin:0 auto;padding:34px 24px 30px;display:grid;grid-template-columns:1fr 340px;gap:44px;align-items:start}
-.proj{margin:0;font-weight:600;color:var(--suave);font-size:1.05rem}
+header{background:var(--tinta);color:#fff}
+.topo-in{max-width:1120px;margin:0 auto;padding:40px 24px 54px;display:grid;grid-template-columns:1fr 340px;gap:44px;align-items:start}
+.proj{margin:0;font-weight:600;color:#aab3bf;font-size:1.05rem}
 h1{font-size:clamp(2.9rem,7.5vw,5.2rem);line-height:.92;font-weight:800;margin:8px 0 18px;letter-spacing:-.01em}
-.lead{font-size:1.3rem;max-width:30em;margin:0}
+.lead{font-size:1.3rem;max-width:30em;margin:0;color:#e6e9ed}
 .botoes{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
-.btn{background:var(--tinta);color:#fff;border:0;border-radius:4px;padding:12px 22px;font-weight:700;font-size:1.05rem}
-.btn:hover{background:#2c323b}
+.btn{background:var(--fita);color:var(--tinta);border:0;border-radius:4px;padding:13px 24px;font-weight:700;font-size:1.1rem}
+.btn:hover{background:#ffdb4d}
+header :focus-visible{outline-color:#fff}
 
 /* etiqueta-resumo */
-.etq{background:var(--etq);border:2px solid var(--tinta);border-radius:4px}
-.etq-topo{background:var(--tinta);color:#fff;padding:10px 16px}
-.etq-topo small{display:block;font-size:.85rem;color:#c9cfd6}
+.etq{background:var(--etq);color:var(--tinta);border:2px solid var(--tinta);border-radius:4px}
+.etq{box-shadow:8px 8px 0 var(--fita);border-color:#fff}
+.etq-topo{background:var(--fita);color:var(--tinta);padding:10px 16px;border-bottom:2px solid var(--tinta)}
+.etq-topo small{display:block;font-size:.9rem;font-weight:600}
 .etq-topo b{font-family:'Barlow Condensed',Arial,sans-serif;font-size:2.3rem;font-weight:800;line-height:1.05}
 .etq ul{list-style:none;margin:0;padding:12px 16px 4px}
 .etq li{display:grid;grid-template-columns:18px 34px 1fr;align-items:center;gap:8px;padding:3px 0;font-size:1rem}
 .etq li b{font-family:'Barlow Condensed',Arial,sans-serif;font-size:1.5rem;font-weight:800;text-align:right}
 .chip{width:14px;height:14px;border-radius:2px}
-.etq .barra{display:flex;height:14px;margin:8px 16px 16px;border:1px solid var(--tinta);background:#fff}
-.etq .barra span{display:block;height:100%}
+.etq .barra{display:flex;align-items:stretch;justify-content:space-between;height:46px;margin:10px 16px 4px}
+.etq .barra span{display:block;height:100%;flex:none}
+.etq .cod-rem{margin:0 16px 14px;font-family:'Barlow Condensed',Arial,sans-serif;font-weight:700;font-size:.95rem;color:var(--suave);letter-spacing:.04em}
 
 main{max-width:1120px;margin:0 auto;padding:10px 24px 80px}
 section{margin-top:54px}
@@ -120,15 +124,27 @@ details[open] .mais::after{display:none}
 #apr .barra-apr{display:flex;justify-content:space-between;align-items:center;padding:10px 28px;border-bottom:2px solid var(--tinta);gap:16px}
 #apr .nav{display:flex;gap:8px;align-items:center}
 #apr .nav button{background:#fff;border:2px solid var(--tinta);border-radius:4px;padding:6px 16px;font-weight:700}
-#apr .cena{flex:1;overflow:auto;padding:26px 6vw 30px;display:flex;flex-direction:column;gap:18px}
+#apr .cena{flex:1;overflow:auto;padding:28px 5vw;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:34px 48px;align-content:center;align-items:center}
+#apr .txt{display:flex;flex-direction:column;gap:16px}
+#apr .vis .ilus{grid-template-columns:1fr}
+#apr .vis .ilus.um{grid-template-columns:1fr}
+#apr .vis .ilus{gap:22px}
+#apr .vis .fig svg{width:100%;height:auto}
+@media (max-width:980px){#apr .cena{grid-template-columns:1fr}}
 #apr .etiq-apr{display:flex;align-items:center;gap:12px}
 #apr .tarja{border-radius:3px;flex-direction:row;align-items:baseline;gap:12px;padding:4px 14px}
-#apr h2{font-size:clamp(2.2rem,5vw,3.6rem);line-height:.98;margin:0;max-width:22em}
-#apr .grande{font-size:1.3rem;margin:0;max-width:44em}
+#apr h2{font-size:clamp(1.9rem,3.6vw,3.1rem);line-height:.98;margin:0;max-width:22em}
+#apr .grande{font-size:1.2rem;margin:0;max-width:44em}
 #apr .corrige{font-size:1.1rem;max-width:50em;padding:8px 14px;background:var(--papel);border-radius:3px}
 #apr .corrige b{font-weight:700}
-#apr .analogia{font-size:1.25rem}
-#apr .abertura h2{font-size:clamp(3rem,9vw,6.4rem)}
+#apr .analogia{font-size:1.15rem;margin-top:0}
+#apr.abre{background:var(--tinta);color:#fff}
+#apr.abre .barra-apr{background:var(--tinta);border-color:#3a414b;color:#fff}
+#apr.abre .nav button{background:var(--fita);border-color:var(--fita)}
+#apr.abre .cena{grid-template-columns:1fr;align-content:center}
+#apr .abertura h2{font-size:clamp(3rem,9vw,6.6rem);line-height:.92}
+#apr .abertura{display:flex;flex-direction:column;gap:20px}
+#apr.abre .grande{color:#e6e9ed}
 #apr .chips-ab{display:flex;gap:10px;flex-wrap:wrap}
 #apr .chips-ab span{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:1.6rem;padding:2px 16px;border-radius:3px;color:#fff}
 @media (prefers-reduced-motion:no-preference){details.vol[open] .corpo{animation:abre .18s ease-out}@keyframes abre{from{opacity:.4}to{opacity:1}}}
@@ -155,6 +171,7 @@ details[open] .mais::after{display:none}
       <div class="etq-topo"><small>Nível de atenção</small><b id="nivel"></b></div>
       <ul id="placar"></ul>
       <div class="barra" id="barra"></div>
+      <p class="cod-rem" id="codRem"></p>
     </aside>
   </div>
 </header>
@@ -216,10 +233,11 @@ const problemas = c.critica + c.alta + c.media + c.baixa;
 $('#lead').textContent = `${problemas} pontos pedem atenção.` + (c.critica ? ` ${c.critica} ${c.critica>1?'são críticos':'é crítico'} e deveriam ser resolvidos antes de o sistema ficar aberto na internet.` : '') + (c.ok ? ` ${c.ok} boas práticas já estão no lugar.` : '');
 $('#nivel').textContent = D.nivel.charAt(0).toUpperCase() + D.nivel.slice(1);
 $('#placar').innerHTML = ORDEM.filter(k => c[k]).map(k => `<li><span class="chip" style="background:${COR[k]}"></span><b>${c[k]}</b><span>${SEV[k]}</span></li>`).join('');
-const totalBarra = ['critica','alta','media','baixa','info'].reduce((n,k) => n + (c[k]||0), 0) || 1;
+const PESO = {critica:16, alta:12, media:9, baixa:6, info:3};
 $('#barra').setAttribute('role','img');
-$('#barra').setAttribute('aria-label','Distribuição dos alertas por gravidade');
-$('#barra').innerHTML = ['critica','alta','media','baixa','info'].filter(k => c[k]).map(k => `<span style="width:${c[k]*100/totalBarra}%;background:${COR[k]}" title="${SEV[k]}: ${c[k]}"></span>`).join('');
+$('#barra').setAttribute('aria-label','Um traço por alerta, mais largo quanto mais grave');
+$('#barra').innerHTML = D.achados.filter(a => a.severidade !== 'ok').sort((x,y) => RANK[x.severidade]-RANK[y.severidade]).map(a => `<span style="width:${PESO[a.severidade]}px;background:${COR[a.severidade]}" title="${esc(a.id)}"></span>`).join('');
+$('#codRem').textContent = 'REMESSA ' + D.data.replace(/-/g,'') + ' / ' + problemas + ' ALERTAS';
 
 // ligacao entre etapas, servicos e achados
 const RULE_ETAPA = {entrada:['N8N001','N8N003','N8N010'], terceiros:['N8N004'], interno:['N8N013'], saida:['N8N002','N8N006','N8N012'], armazenamento:['N8N005','N8N011']};
@@ -295,19 +313,20 @@ let pos = 0;
 function desenha(){
   const a = cenas[pos], el = $('#cena');
   $('#aprPos').textContent = `${pos+1} de ${cenas.length}`;
+  $('#apr').classList.toggle('abre', !!a.abertura);
   if (a.abertura) {
-    el.innerHTML = `<div class="abertura"><p class="grande" style="margin-bottom:6px">${esc(D.projeto)}</p><h2>${esc($('#titulo').textContent)}</h2></div>
+    el.innerHTML = `<div class="abertura"><p class="grande">${esc(D.projeto)}</p><h2>${esc($('#titulo').textContent)}</h2>
       <p class="grande">Nível de atenção: <b>${esc(SEVN[{crítico:'critica',alto:'alta',médio:'media',baixo:'baixa'}[D.nivel]] || D.nivel)}</b></p>
       <div class="chips-ab">${ORDEM.filter(k=>c[k]).map(k=>`<span class="s-${k}">${c[k]} ${SEV[k].toLowerCase()}</span>`).join('')}</div>
-      <p class="grande" style="color:var(--suave)">Use as setas do teclado para avançar.</p>`;
+      <p class="grande" style="color:#aab3bf;font-size:1rem">Use as setas do teclado para avançar.</p></div>`;
     return;
   }
-  el.innerHTML = `<div class="etiq-apr"><div class="tarja s-${a.severidade}"><span class="cod">${esc(a.id)}</span><span>${SEV[a.severidade]}</span></div>${a.certeza==='a confirmar'?'<span class="conf">a confirmar</span>':''}</div>
+  el.innerHTML = `<div class="txt"><div class="etiq-apr"><div class="tarja s-${a.severidade}"><span class="cod">${esc(a.id)}</span><span>${SEV[a.severidade]}</span></div>${a.certeza==='a confirmar'?'<span class="conf">a confirmar</span>':''}</div>
     <h2>${esc(a.titulo)}</h2>
-    ${ilustra(a.id, a.severidade, true)}
     <p class="grande">${esc(a.simples)}</p>
     ${a.analogia ? `<p class="analogia">${esc(a.analogia)}</p>` : ''}
-    ${a.correcao ? `<p class="corrige"><b>Como corrigir:</b> ${esc(a.correcao)}</p>` : ''}`;
+    ${a.correcao ? `<p class="corrige"><b>Como corrigir:</b> ${esc(a.correcao)}</p>` : ''}</div>
+    <div class="vis">${ilustra(a.id, a.severidade, true)}</div>`;
   el.scrollTop = 0;
 }
 function abrir(id){
