@@ -69,9 +69,9 @@ def render_markdown(result: ScanResult) -> str:
         lines.append(f"## [{f.severity}] {f.rule_id} — {f.title}")
         lines.append("")
         lines.append(f"- **Arquivo:** `{f.file}` ({f.location})")
-        lines.append(f"- **Descrição:** {f.description}")
+        lines.append(f"- **Descrição:** {_EMAIL.sub(r'\1***@\2', f.description)}")
         if f.evidence:
-            lines.append(f"- **Evidência:** `{f.evidence}`")
+            lines.append(f"- **Evidência:** `{_EMAIL.sub(r'\1***@\2', f.evidence)}`")
         lines.append(f"- **Recomendação:** {f.recommendation}")
         lines.append("")
 
