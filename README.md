@@ -53,7 +53,7 @@ ferramenta. O relatório gerado a partir dela está em
 sem formação em cibersegurança: mostra por onde os dados passam (com os dados pessoais e os
 serviços externos destacados), as portas abertas, e cada achado com explicação simples,
 analogia, o que pode acontecer, como corrigir e onde está. O botão "Modo apresentação" mostra
-um achado por tela (setas do teclado, Esc para sair). E-mails aparecem mascarados.
+um achado por tela (setas do teclado, Esc para sair). Cada achado tem uma cena desenhada, "como está hoje" e "como deveria ficar" (biblioteca em `security_scanner/templates/ilustracoes.js`), e o fluxo é uma jornada ilustrada do pedido. E-mails aparecem mascarados.
 Achados que dependem de algo fora do repositório (por exemplo o `.env`) aparecem como
 "a confirmar". As explicações ficam em `security_scanner/explain.py`. Exemplo pronto em
 [`reports/painel_br_entregas.html`](reports/painel_br_entregas.html).
@@ -154,6 +154,7 @@ security_scanner/        # pacote da ferramenta
   explain.py              # explicações em linguagem simples (painel HTML)
   flow.py                 # fluxo e serviços Docker para o painel
   templates/painel.html   # modelo do painel
+  templates/ilustracoes.js # desenhos SVG e cenas por regra
   cli.py                  # argparse + entrypoint
 sample_target/            # cópia do projeto BR Entregas usada como exemplo
 reports/                  # relatório e painel gerados a partir do sample_target

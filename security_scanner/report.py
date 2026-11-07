@@ -136,6 +136,8 @@ def build_dashboard_data(result: ScanResult) -> dict:
 
 def render_html(result: ScanResult) -> str:
     modelo = (Path(__file__).parent / "templates" / "painel.html").read_text(encoding="utf-8")
+    ilustracoes = (Path(__file__).parent / "templates" / "ilustracoes.js").read_text(encoding="utf-8")
+    modelo = modelo.replace("/*__ILUSTRACOES__*/", ilustracoes)
     carga = json.dumps(build_dashboard_data(result), ensure_ascii=False).replace("</", "<\\/")
     return modelo.replace("__DADOS__", carga)
 

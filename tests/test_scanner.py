@@ -43,6 +43,12 @@ class ScannerTest(unittest.TestCase):
         ids = [a["id"] for a in dados["achados"]]
         self.assertEqual(len(ids), len(set(ids)))
 
+    def test_painel_tem_ilustracoes(self):
+        html = render_html(self.result)
+        self.assertNotIn("/*__ILUSTRACOES__*/", html)
+        self.assertIn("function ilustra(", html)
+        self.assertIn("function jornada(", html)
+
     def test_json_inclui_fluxo(self):
         self.assertIn("flow", json.loads(render_json(self.result)))
 

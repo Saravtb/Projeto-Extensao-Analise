@@ -77,6 +77,19 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--foco);outline
 .ico-w{display:inline-flex;color:var(--muted)}
 #apr .ico-grande{color:var(--muted);margin-bottom:-6px}
 
+/* ilustracoes */
+.fluxo{display:block}
+.ilus{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ilus.um{grid-template-columns:minmax(0,520px)}
+.fig{margin:0}
+.fig .rot{display:inline-block;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border-radius:99px;padding:3px 12px;margin-bottom:6px}
+.fig .rot.ruim{background:var(--alta-bg);color:var(--alta)}.fig .rot.bom{background:var(--ok-bg);color:var(--ok)}
+.fig figcaption{margin-top:6px;font-size:.92rem;font-weight:600}
+.ilus.g .fig figcaption{font-size:1.1rem}
+.alerta-svg{cursor:pointer}.alerta-svg:focus-visible{outline:3px solid var(--foco)}
+.srv .casa{margin-top:6px}
+@media (max-width:760px){.ilus{grid-template-columns:1fr}}
+
 /* achados */
 .filtros{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .filtro{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600}
@@ -103,13 +116,13 @@ details[open]>summary::after{content:"\2212"}
 #apr{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:10}
 #apr.on{display:flex}
 #apr .barra{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line);background:#fff}
-#apr .cena{flex:1;overflow:auto;padding:36px 8vw;display:flex;flex-direction:column;justify-content:center;gap:22px;border-left:14px solid var(--line)}
+#apr .cena{flex:1;overflow:auto;padding:20px 6vw;display:flex;flex-direction:column;justify-content:flex-start;gap:14px;border-left:14px solid var(--line)}
 #apr .cena.critica{border-left-color:var(--critica)}#apr .cena.alta{border-left-color:var(--alta)}#apr .cena.media{border-left-color:var(--media)}#apr .cena.baixa{border-left-color:var(--baixa)}#apr .cena.info{border-left-color:var(--info)}#apr .cena.ok{border-left-color:var(--ok)}
-#apr h2{font-size:2.4rem;line-height:1.15;margin:0}
-#apr .grande{font-size:1.5rem;margin:0}
+#apr h2{font-size:2rem;line-height:1.15;margin:0}
+#apr .grande{font-size:1.2rem;margin:0}
 #apr .par{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 #apr .par h4{margin:0 0 4px;font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-#apr .par p{font-size:1.15rem;margin:0}
+#apr .par p{font-size:1rem;margin:0}
 #apr .nav{display:flex;gap:10px;align-items:center}
 #apr .nav button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-weight:600}
 @media (max-width:760px){html{font-size:16px}.seta{display:none}.fluxo{gap:10px}#apr .par{grid-template-columns:1fr}#apr h2{font-size:1.7rem}}
@@ -117,6 +130,7 @@ details[open]>summary::after{content:"\2212"}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="pt-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6472"/></marker><marker id="pt-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b42318"/></marker><marker id="pt-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#17663a"/></marker></defs></svg>
 <div class="wrap">
   <div class="topo">
     <div>
@@ -131,17 +145,14 @@ details[open]>summary::after{content:"\2212"}
   <div class="leitura"><p id="leitura"></p></div>
 
   <h2>Por onde os dados passam</h2>
-  <p class="sub">Cada caixa é uma etapa do sistema. As etiquetas vermelhas são dados pessoais; as amarelas são serviços fora do controle da empresa.</p>
+  <p class="sub">Acompanhe um pedido do começo ao fim. Cada desenho é uma etapa, e o triângulo mostra quantos alertas existem ali.</p>
   <div class="fluxo" id="fluxo"></div>
   <div class="legenda">
-    <span>Caixa tracejada: serviço externo</span>
-    <span>Etiqueta vermelha: dado pessoal</span>
-    <span>Etiqueta amarela: endereço do serviço externo</span>
-    <span>Contorno colorido: etapa com alerta (cor = gravidade)</span>
+    <span>Triângulo com número: alertas nessa etapa (clique para ver)</span>
   </div>
 
   <h2>Onde o sistema roda</h2>
-  <p class="sub">Quem consegue chegar em cada serviço. Linha vermelha e cadeado aberto: qualquer pessoa na rede alcança a porta.</p>
+  <p class="sub">Cada serviço é como uma casa, e a porta é a entrada. Porta aberta: qualquer pessoa na rede consegue entrar.</p>
   <div class="infra" id="infra"></div>
 
   <h2>O que encontramos</h2>
@@ -221,29 +232,23 @@ const relacionados = ids => D.achados.filter(a => ids.includes(a.id) && a.severi
 const pior = rel => rel.reduce((m,a) => RANK[a.severidade] < RANK[m] ? a.severidade : m, rel[0].severidade);
 const badge = rel => rel.length ? `<button class="badge-alerta ${pior(rel)}" data-ids="${rel.map(a => a.id).join(',')}">${rel.length} ${rel.length>1?'alertas':'alerta'}: ver detalhes</button>` : '';
 
+/*__ILUSTRACOES__*/
 // fluxo
-$('#fluxo').innerHTML = D.fluxo.etapas.map((e,i) => {
-  const dados = (e.dados||[]).map(d => `<span class="chip dado">${esc(d)}</span>`).join('');
-  const ext = (e.externos||[]).map(h => `<span class="chip host">${esc(h)}</span>`).join('');
-  const rel = relacionados(RULE_ETAPA[e.tipo] || []);
-  return (i ? '<div class="seta" aria-hidden="true">&rarr;</div>' : '') +
-    `<div class="etapa ${e.tipo} ${rel.length ? 'r-' + pior(rel) : ''}"><span class="tag">${TAG[e.tipo]||''}</span><h3>${esc(e.nome)}</h3><small>${esc(e.sub)}</small><p>${esc(e.detalhe)}</p><div class="chips">${dados}${ext}</div>${badge(rel)}</div>`;
-}).join('');
+const chipsPessoais = [...new Set(D.fluxo.etapas.flatMap(e => e.tipo==='entrada' ? e.dados : []))].map(d => `<span class="chip dado">${esc(d)}</span>`).join('');
+const chipsExternos = [...new Set(D.fluxo.etapas.flatMap(e => e.externos||[]))].map(h => `<span class="chip host">${esc(h)}</span>`).join('');
+$('#fluxo').innerHTML = jornada(D.fluxo.etapas) +
+  (chipsPessoais ? `<p class="sub" style="margin-top:12px">Dados pessoais que viajam no pedido:</p><div class="chips">${chipsPessoais}</div>` : '') +
+  (chipsExternos ? `<p class="sub" style="margin-top:10px">Serviços externos consultados (fora do controle da empresa):</p><div class="chips">${chipsExternos}</div>` : '');
 
-// infra: internet -> porta -> servico
+// infra: a casa e as portas
 $('#infra').innerHTML = D.fluxo.infra.map(sv => {
   const rel = relacionados(regrasSrv(sv.servico, sv.imagem));
-  const linhas = sv.portas.length ? sv.portas.map(p => {
-    const partes = String(p.texto).split('/')[0].split(':');
-    const hostPorta = partes.length >= 3 ? partes[1] : partes[0];
-    return `<div class="rota"><div class="no net">Internet<small>${p.exposta ? 'qualquer pessoa' : 'ninguém de fora'}</small></div>
-      <div class="ponte ${p.exposta ? '' : 'fechada'}">${svg(p.exposta ? CAD_ABERTO : CAD_FECHADO, 26)}<span>porta ${esc(hostPorta)}</span><span>${p.exposta ? 'aberta' : 'só neste computador'}</span></div>
-      <div class="no">${esc(sv.servico)}<small>${esc(sv.imagem)}</small></div></div>`;
-  }).join('') : `<div class="porta fechada">Sem portas publicadas</div>`;
-  return `<div class="srv"><h3>${esc(sv.servico)}</h3>${linhas}${badge(rel)}</div>`;
+  const cenas = sv.portas.length ? sv.portas.map(p => `<div class="casa">${casa(sv, p)}</div>`).join('') : `<div class="porta fechada">Sem portas publicadas</div>`;
+  return `<div class="srv"><h3>${esc(sv.servico)}</h3><code>${esc(sv.imagem)}</code>${cenas}${badge(rel)}</div>`;
 }).join('');
+document.addEventListener('keydown', ev => { if ((ev.key==='Enter'||ev.key===' ') && ev.target.classList && ev.target.classList.contains('alerta-svg')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
 document.addEventListener('click', ev => {
-  const b = ev.target.closest('.badge-alerta'); if (!b) return;
+  const b = ev.target.closest('.badge-alerta, .alerta-svg'); if (!b) return;
   const id = b.dataset.ids.split(',')[0];
   filtro = 'todos'; filtros(); lista();
   const d = document.querySelector(`details[data-id="${id}"]`);
@@ -254,6 +259,7 @@ document.addEventListener('click', ev => {
 function corpo(a){
   const ev = a.evidencia.map(e => `<div>${esc(e)}</div>`).join('');
   return `<div class="corpo">
+    ${ilustra(a.id, a.severidade)}
     <div class="bloco"><h4>Em palavras simples</h4><p>${esc(a.simples)}</p></div>
     <div class="analogia">${esc(a.analogia)}</div>
     ${a.impacto?`<div class="bloco"><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div>`:''}
@@ -291,6 +297,7 @@ function cena(){
   el.className = 'cena ' + a.severidade;
   el.innerHTML = `<div class="ico-grande">${ico(a.categoria,44)}</div><div><span class="pill ${a.severidade}" style="font-size:1rem">${SEV[a.severidade]}</span>${a.certeza==='a confirmar'?'<span class="certeza">a confirmar</span>':''}</div>
     <h2>${esc(a.titulo)}</h2>
+    ${ilustra(a.id, a.severidade, true)}
     <p class="grande">${esc(a.simples)}</p>
     <div class="analogia grande">${esc(a.analogia)}</div>
     ${a.impacto||a.correcao?`<div class="par"><div><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div><div><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div></div>`:''}`;
