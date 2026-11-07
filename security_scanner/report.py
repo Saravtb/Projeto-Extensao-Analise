@@ -134,8 +134,34 @@ def build_dashboard_data(result: ScanResult) -> dict:
     }
 
 
+def _fontes_css() -> str:
+    """Embute as fontes em base64 para o painel funcionar em um unico arquivo."""
+    import base64
+    pasta = Path(__file__).parent / "templates" / "fonts"
+    faces = [
+        ("Barlow Condensed", 700, "barlow-condensed-latin-700-normal.woff2"),
+        ("Barlow Condensed", 800, "barlow-condensed-latin-800-normal.woff2"),
+        ("Barlow", 400, "barlow-latin-400-normal.woff2"),
+        ("Barlow", 600, "barlow-latin-600-normal.woff2"),
+    ]
+    css = []
+    for familia, peso, arq in faces:
+        f = pasta / arq
+        if not f.exists():
+            continue
+        b64 = base64.b64encode(f.read_bytes()).decode("ascii")
+        css.append(
+            f"@font-face{{font-family:'{familia}';font-weight:{peso};font-style:normal;"
+            f"font-display:swap;src:url(data:font/woff2;base64,{b64}) format('woff2')}}"
+        )
+    return "\n".join(css)
+
+
 def render_html(result: ScanResult) -> str:
     modelo = (Path(__file__).parent / "templates" / "painel.html").read_text(encoding="utf-8")
+    ilustracoes = (Path(__file__).parent / "templates" / "ilustracoes.js").read_text(encoding="utf-8")
+    modelo = modelo.replace("/*__ILUSTRACOES__*/", ilustracoes)
+    modelo = modelo.replace("/*__FONTES__*/", _fontes_css())
     carga = json.dumps(build_dashboard_data(result), ensure_ascii=False).replace("</", "<\\/")
     return modelo.replace("__DADOS__", carga)
 
