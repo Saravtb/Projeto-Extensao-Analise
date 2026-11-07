@@ -1,11 +1,11 @@
-# Lacre
+# Rastro
 
 Análise de segurança e privacidade (LGPD) para automações de entrega.
 
-O nome vem do lacre de encomenda: o selo que mostra se alguém mexeu no pacote
-antes de chegar ao destino. A ferramenta faz isso com o projeto, mostrando onde
-os dados do cliente podem ser vistos ou alterados no caminho. O nome é só de
-exibição; o pacote Python continua se chamando `security_scanner`.
+O nome vem do rastreio de encomenda e do rastro que os dados do cliente deixam
+no caminho: a ferramenta mostra por onde eles passam e onde podem ser vistos ou
+alterados. O nome é só de exibição; o pacote Python continua se chamando
+`security_scanner`.
 
 Ferramenta de linha de comando que analisa estaticamente projetos de
 **automação de entregas/coletas via WhatsApp + n8n** (como o fluxo
