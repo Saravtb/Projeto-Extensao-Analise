@@ -61,6 +61,22 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--foco);outline
 .porta.aberta{background:var(--alta-bg);color:var(--alta);font-weight:600}
 .porta.fechada{background:var(--ok-bg);color:var(--ok)}
 
+/* visual */
+.barra-sev{display:flex;height:22px;border-radius:99px;overflow:hidden;margin-top:14px;border:1px solid var(--line);background:#fff}
+.barra-sev span{display:block;height:100%}
+.etapa.r-critica{outline:3px solid var(--critica);outline-offset:2px}.etapa.r-alta{outline:3px solid var(--alta);outline-offset:2px}.etapa.r-media{outline:3px solid var(--media);outline-offset:2px}.etapa.r-baixa{outline:3px solid var(--baixa);outline-offset:2px}.etapa.r-info{outline:3px solid var(--info);outline-offset:2px}
+.badge-alerta{margin-top:10px;display:inline-flex;gap:6px;align-items:center;border:0;border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:700}
+.badge-alerta.critica{background:var(--critica-bg);color:var(--critica)}.badge-alerta.alta{background:var(--alta-bg);color:var(--alta)}.badge-alerta.media{background:var(--media-bg);color:var(--media)}.badge-alerta.baixa{background:var(--baixa-bg);color:var(--baixa)}.badge-alerta.info{background:var(--info-bg);color:var(--info)}
+.rota{display:flex;align-items:center;gap:6px;margin-top:12px}
+.no{border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:.88rem;background:#fff;text-align:center;line-height:1.25}
+.no.net{background:var(--info-bg)}
+.no small{display:block;color:var(--muted);font-size:.72rem}
+.ponte{flex:1 1 90px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;font-weight:700;padding-bottom:6px;border-bottom:4px solid var(--alta);color:var(--alta)}
+.ponte.fechada{border-bottom:4px dashed var(--ok);color:var(--ok)}
+.ico{vertical-align:middle}
+.ico-w{display:inline-flex;color:var(--muted)}
+#apr .ico-grande{color:var(--muted);margin-bottom:-6px}
+
 /* achados */
 .filtros{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .filtro{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600}
@@ -111,6 +127,7 @@ details[open]>summary::after{content:"\2212"}
   </div>
 
   <div class="placar" id="placar"></div>
+  <div class="barra-sev" id="barra"></div>
   <div class="leitura"><p id="leitura"></p></div>
 
   <h2>Por onde os dados passam</h2>
@@ -120,10 +137,11 @@ details[open]>summary::after{content:"\2212"}
     <span>Caixa tracejada: serviço externo</span>
     <span>Etiqueta vermelha: dado pessoal</span>
     <span>Etiqueta amarela: endereço do serviço externo</span>
+    <span>Contorno colorido: etapa com alerta (cor = gravidade)</span>
   </div>
 
   <h2>Onde o sistema roda</h2>
-  <p class="sub">Serviços do Docker e as portas que ficam abertas para a rede.</p>
+  <p class="sub">Quem consegue chegar em cada serviço. Linha vermelha e cadeado aberto: qualquer pessoa na rede alcança a porta.</p>
   <div class="infra" id="infra"></div>
 
   <h2>O que encontramos</h2>
@@ -169,18 +187,68 @@ const maior = grav.length ? grav[0].severidade : null;
 const topo = [...new Set(grav.filter(a => a.severidade===maior).map(a => a.categoria))];
 $('#leitura').innerHTML = `Nível de atenção geral: <b>${esc(D.nivel)}</b>. Foram encontrados <b>${c.critica + c.alta + c.media + c.baixa}</b> pontos de melhoria e <b>${c.ok}</b> boas práticas já presentes.${topo.length ? ` Os itens de maior prioridade estão em: ${topo.map(esc).join(', ')}.` : ''}`;
 
+// icones e ajudas visuais
+const RANK = {critica:0, alta:1, media:2, baixa:3, info:4, ok:5};
+const COR = {critica:'var(--critica)', alta:'var(--alta)', media:'var(--media)', baixa:'var(--baixa)', info:'#9aa1ac'};
+const ICONES = {
+  'Infraestrutura':'<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
+  'Privacidade':'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  'Exposição de informações':'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  'Segredos':'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  'Entrada de dados':'<path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/>',
+  'Confiabilidade':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  'Disponibilidade':'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  'Negócio':'<circle cx="12" cy="12" r="9"/><path d="M12 6v2m0 8v2M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5"/>',
+  'Integração':'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/>',
+  'Código':'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
+  'Geral':'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>'
+};
+const svg = (d, t=22) => `<svg class="ico" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ico = (cat, t) => svg(ICONES[cat] || ICONES['Geral'], t);
+const CAD_ABERTO = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>';
+const CAD_FECHADO = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+
+// barra de distribuicao dos alertas
+const total = ['critica','alta','media','baixa','info'].reduce((n,k) => n + (c[k]||0), 0) || 1;
+$('#barra').setAttribute('role','img');
+$('#barra').setAttribute('aria-label','Distribuição dos alertas: ' + ['critica','alta','media','baixa','info'].map(k => `${c[k]||0} ${SEV[k].toLowerCase()}`).join(', '));
+$('#barra').innerHTML = ['critica','alta','media','baixa','info'].filter(k => c[k]).map(k => `<span style="width:${c[k]*100/total}%;background:${COR[k]}" title="${SEV[k]}: ${c[k]}"></span>`).join('');
+
+// alertas por etapa e por servico (liga o fluxo aos achados)
+const RULE_ETAPA = {entrada:['N8N001','N8N003','N8N010'], terceiros:['N8N004'], interno:['N8N013'], saida:['N8N002','N8N006','N8N012'], armazenamento:['N8N005','N8N011']};
+const regrasSrv = (nome, img) => /n8n/i.test(nome+img) ? ['DC001','DC002','DC003','DC006'] : /waha|whatsapp/i.test(nome+img) ? ['DC004','DC007','DC003','DC006'] : ['DC003','DC006','DC008'];
+const relacionados = ids => D.achados.filter(a => ids.includes(a.id) && a.severidade !== 'ok');
+const pior = rel => rel.reduce((m,a) => RANK[a.severidade] < RANK[m] ? a.severidade : m, rel[0].severidade);
+const badge = rel => rel.length ? `<button class="badge-alerta ${pior(rel)}" data-ids="${rel.map(a => a.id).join(',')}">${rel.length} ${rel.length>1?'alertas':'alerta'}: ver detalhes</button>` : '';
+
 // fluxo
 $('#fluxo').innerHTML = D.fluxo.etapas.map((e,i) => {
   const dados = (e.dados||[]).map(d => `<span class="chip dado">${esc(d)}</span>`).join('');
   const ext = (e.externos||[]).map(h => `<span class="chip host">${esc(h)}</span>`).join('');
+  const rel = relacionados(RULE_ETAPA[e.tipo] || []);
   return (i ? '<div class="seta" aria-hidden="true">&rarr;</div>' : '') +
-    `<div class="etapa ${e.tipo}"><span class="tag">${TAG[e.tipo]||''}</span><h3>${esc(e.nome)}</h3><small>${esc(e.sub)}</small><p>${esc(e.detalhe)}</p><div class="chips">${dados}${ext}</div></div>`;
+    `<div class="etapa ${e.tipo} ${rel.length ? 'r-' + pior(rel) : ''}"><span class="tag">${TAG[e.tipo]||''}</span><h3>${esc(e.nome)}</h3><small>${esc(e.sub)}</small><p>${esc(e.detalhe)}</p><div class="chips">${dados}${ext}</div>${badge(rel)}</div>`;
 }).join('');
 
-// infra
-$('#infra').innerHTML = D.fluxo.infra.map(s =>
-  `<div class="srv"><h3>${esc(s.servico)}</h3><code>${esc(s.imagem)}</code>` +
-  s.portas.map(p => `<div class="porta ${p.exposta?'aberta':'fechada'}">Porta ${esc(p.texto)}: ${p.exposta?'aberta para toda a rede':'somente neste computador'}</div>`).join('') + `</div>`).join('');
+// infra: internet -> porta -> servico
+$('#infra').innerHTML = D.fluxo.infra.map(sv => {
+  const rel = relacionados(regrasSrv(sv.servico, sv.imagem));
+  const linhas = sv.portas.length ? sv.portas.map(p => {
+    const partes = String(p.texto).split('/')[0].split(':');
+    const hostPorta = partes.length >= 3 ? partes[1] : partes[0];
+    return `<div class="rota"><div class="no net">Internet<small>${p.exposta ? 'qualquer pessoa' : 'ninguém de fora'}</small></div>
+      <div class="ponte ${p.exposta ? '' : 'fechada'}">${svg(p.exposta ? CAD_ABERTO : CAD_FECHADO, 26)}<span>porta ${esc(hostPorta)}</span><span>${p.exposta ? 'aberta' : 'só neste computador'}</span></div>
+      <div class="no">${esc(sv.servico)}<small>${esc(sv.imagem)}</small></div></div>`;
+  }).join('') : `<div class="porta fechada">Sem portas publicadas</div>`;
+  return `<div class="srv"><h3>${esc(sv.servico)}</h3>${linhas}${badge(rel)}</div>`;
+}).join('');
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.badge-alerta'); if (!b) return;
+  const id = b.dataset.ids.split(',')[0];
+  filtro = 'todos'; filtros(); lista();
+  const d = document.querySelector(`details[data-id="${id}"]`);
+  if (d) { d.open = true; d.scrollIntoView({behavior:'smooth', block:'center'}); }
+});
 
 // achados
 function corpo(a){
@@ -197,7 +265,7 @@ function corpo(a){
 let filtro = 'todos';
 function lista(){
   $('#lista').innerHTML = D.achados.filter(a => filtro==='todos' || a.severidade===filtro).map(a =>
-    `<details class="achado ${a.severidade}"><summary><span class="pill ${a.severidade}">${SEV[a.severidade]}</span><span class="titulo">${esc(a.titulo)}</span>` +
+    `<details class="achado ${a.severidade}" data-id="${esc(a.id)}"><summary><span class="pill ${a.severidade}">${SEV[a.severidade]}</span><span class="ico-w">${ico(a.categoria,20)}</span><span class="titulo">${esc(a.titulo)}</span>` +
     `${a.certeza==='a confirmar'?'<span class="certeza">a confirmar</span>':''}</summary>${corpo(a)}</details>`).join('');
 }
 function filtros(){
@@ -221,7 +289,7 @@ function cena(){
     return;
   }
   el.className = 'cena ' + a.severidade;
-  el.innerHTML = `<div><span class="pill ${a.severidade}" style="font-size:1rem">${SEV[a.severidade]}</span>${a.certeza==='a confirmar'?'<span class="certeza">a confirmar</span>':''}</div>
+  el.innerHTML = `<div class="ico-grande">${ico(a.categoria,44)}</div><div><span class="pill ${a.severidade}" style="font-size:1rem">${SEV[a.severidade]}</span>${a.certeza==='a confirmar'?'<span class="certeza">a confirmar</span>':''}</div>
     <h2>${esc(a.titulo)}</h2>
     <p class="grande">${esc(a.simples)}</p>
     <div class="analogia grande">${esc(a.analogia)}</div>
