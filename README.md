@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <img alt="Testes" src="https://github.com/Saravtb/Projeto-Extensao-Analise/actions/workflows/testes.yml/badge.svg">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.9%2B-1f5fbf?style=for-the-badge&labelColor=14171c">
   <img alt="Tipo" src="https://img.shields.io/badge/An%C3%A1lise-est%C3%A1tica-ffcf1f?style=for-the-badge&labelColor=14171c">
   <img alt="Foco" src="https://img.shields.io/badge/Foco-Seguran%C3%A7a%20%2B%20LGPD-b3261e?style=for-the-badge&labelColor=14171c">
@@ -78,7 +79,8 @@ Para analisar outro projeto, troque `sample_target` pelo caminho da pasta.
 
 ## Resultado no projeto de exemplo
 
-19 pontos de atenção e 3 boas práticas já presentes:
+19 pontos de atenção e 3 boas práticas já presentes. O painel agrupa por regra, então a linha de
+comando, que lista cada ocorrência, mostra um total maior:
 
 <p>
   <img alt="2 críticos" src="https://img.shields.io/badge/Cr%C3%ADtica-2-b3261e?style=for-the-badge&labelColor=14171c">
@@ -190,6 +192,14 @@ privada e atribuições `senha=`/`token=`/`secret=` em texto plano.
 
 Falsos positivos e falsos negativos são esperados, e a busca por senhas por padrões não
 garante cobertura total. Cada achado deve ser validado antes de virar ação corretiva.
+
+## Créditos
+
+- Os arquivos em `sample_target/` são uma cópia do projeto de extensão
+  [`PrediN/projeto-extensao-cyber-dados`](https://github.com/PrediN/projeto-extensao-cyber-dados),
+  usados aqui como exemplo de análise. A autoria da automação é dos respectivos autores.
+- Fontes Barlow e Barlow Condensed, de Jeremy Tribby, sob a licença SIL OFL
+  (texto em `security_scanner/templates/fonts/OFL-Barlow.txt`).
 
 ## Estrutura do repositório
 

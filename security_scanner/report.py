@@ -69,9 +69,9 @@ def render_markdown(result: ScanResult) -> str:
         lines.append(f"## [{f.severity}] {f.rule_id} — {f.title}")
         lines.append("")
         lines.append(f"- **Arquivo:** `{f.file}` ({f.location})")
-        lines.append(f"- **Descrição:** {f.description}")
+        lines.append(f"- **Descrição:** {_mascara(f.description)}")
         if f.evidence:
-            lines.append(f"- **Evidência:** `{f.evidence}`")
+            lines.append(f"- **Evidência:** `{_mascara(f.evidence)}`")
         lines.append(f"- **Recomendação:** {f.recommendation}")
         lines.append("")
 
@@ -93,6 +93,11 @@ def render_json(result: ScanResult) -> str:
 # ---------------------------------------------------------------- painel HTML
 _SEV_MAP = {"CRITICAL": "critica", "HIGH": "alta", "MEDIUM": "media", "LOW": "baixa", "INFO": "info"}
 _EMAIL = re.compile(r"([\w.+-])[\w.+-]*@([\w-]+\.[\w.]+)")
+
+
+def _mascara(text: str) -> str:
+    """Mascara e-mails (x***@dominio)."""
+    return _EMAIL.sub(r"\1***@\2", str(text))
 
 
 def _clean(text: str) -> str:
