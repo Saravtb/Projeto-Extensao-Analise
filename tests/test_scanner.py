@@ -47,7 +47,7 @@ class ScannerTest(unittest.TestCase):
         html = render_html(self.result)
         self.assertNotIn("/*__ILUSTRACOES__*/", html)
         self.assertIn("function ilustra(", html)
-        self.assertIn("function jornada(", html)
+        self.assertIn("@font-face", html)
 
     def test_json_inclui_fluxo(self):
         self.assertIn("flow", json.loads(render_json(self.result)))

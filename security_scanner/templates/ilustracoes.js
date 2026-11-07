@@ -1,7 +1,7 @@
 /* Biblioteca de ilustracoes SVG do painel: personagens, objetos e cenas por regra.
    Cada cena mostra "como esta hoje" (vermelho) e "como deveria ficar" (verde). */
-const C = {bad:'#b42318', badBg:'#fdecea', ok:'#17663a', okBg:'#e3f4ea', ink:'#14181f', mut:'#5b6472', line:'#b9c0ca',
-  blue:'#1d4ed8', blueBg:'#e5f0fb', amber:'#b45309', amberBg:'#fff3d6', dark:'#1f2937', skin:'#f2c9a5', pin:'#e0662b'};
+const C = {bad:'#b3261e', badBg:'#fbe9e7', ok:'#1f7a4c', okBg:'#e6f3ec', ink:'#14171c', mut:'#566070', line:'#c9cfd6',
+  blue:'#1f5fbf', blueBg:'#e3ecfa', amber:'#8a6500', amberBg:'#fff4c7', dark:'#14171c', pin:'#d4500a'};
 
 const T = (x, y, t, o = {}) => {
   const ls = String(t).split('\n'), s = o.s || 13;
@@ -10,14 +10,14 @@ const T = (x, y, t, o = {}) => {
 };
 const lab = (x, y, l, c) => l ? T(x, y, l, {s: 12, c}) : '';
 
-/* personagens */
+/* personagens: formas planas e neutras; quem nao deveria entrar aparece vazado, em contorno tracejado */
 const pessoa = (x, y, l, cor = C.blue) =>
-  `<circle cx="${x}" cy="${y - 8}" r="11" fill="${C.skin}" stroke="${C.ink}" stroke-width="1.5"/>` +
-  `<path d="M${x - 17} ${y + 26}v-8a17 14 0 0 1 34 0v8z" fill="${cor}" stroke="${C.ink}" stroke-width="1.5"/>` + lab(x, y + 43, l);
+  `<circle cx="${x}" cy="${y - 8}" r="11" fill="${cor}"/>` +
+  `<path d="M${x - 17} ${y + 26}v-8a17 14 0 0 1 34 0v8z" fill="${cor}"/>` + lab(x, y + 43, l);
 const invasor = (x, y, l = 'Invasor') =>
-  `<path d="M${x - 14} ${y - 6}a14 15 0 0 1 28 0v8a14 8 0 0 1-28 0z" fill="${C.dark}"/>` +
-  `<circle cx="${x - 5}" cy="${y - 5}" r="2.6" fill="#fff"/><circle cx="${x + 5}" cy="${y - 5}" r="2.6" fill="#fff"/>` +
-  `<path d="M${x - 17} ${y + 26}v-8a17 14 0 0 1 34 0v8z" fill="${C.dark}"/><path d="M${x - 14} ${y + 6}h28" stroke="${C.bad}" stroke-width="3"/>` + lab(x, y + 43, l, C.bad);
+  `<circle cx="${x}" cy="${y - 8}" r="11" fill="#fff" stroke="${C.bad}" stroke-width="2.2" stroke-dasharray="4 3"/>` +
+  `<path d="M${x - 17} ${y + 26}v-8a17 14 0 0 1 34 0v8z" fill="#fff" stroke="${C.bad}" stroke-width="2.2" stroke-dasharray="4 3"/>` +
+  `<text x="${x}" y="${y - 3}" text-anchor="middle" font-size="14" font-weight="800" fill="${C.bad}">?</text>` + lab(x, y + 43, l, C.bad);
 const robo = (x, y, l) =>
   `<rect x="${x - 14}" y="${y - 12}" width="28" height="22" rx="5" fill="#fff" stroke="${C.bad}" stroke-width="2"/>` +
   `<path d="M${x} ${y - 12}v-6" stroke="${C.bad}" stroke-width="2"/><circle cx="${x}" cy="${y - 20}" r="2.5" fill="${C.bad}"/>` +
@@ -98,7 +98,7 @@ const seta = (x1, y1, x2, y2, tom = 'n', l) => {
     (l ? balao((x1 + x2) / 2, (y1 + y2) / 2 - 18, l, tom) : '');
 };
 const moldura = (tom, ...p) =>
-  `<svg viewBox="0 0 420 210" role="img" aria-hidden="true" style="width:100%;height:auto;display:block"><rect x="1" y="1" width="418" height="208" rx="14" fill="${tom === 'bad' ? '#fff6f5' : '#f3faf6'}" stroke="${tom === 'bad' ? C.badBg : C.okBg}" stroke-width="2"/>${p.join('')}</svg>`;
+  `<svg viewBox="0 0 420 210" role="img" aria-hidden="true" style="width:100%;height:auto;display:block"><rect x="1.5" y="1.5" width="417" height="207" rx="4" fill="#fff" stroke="${tom === 'bad' ? C.bad : C.ok}" stroke-width="3"/>${p.join('')}</svg>`;
 
 /* cenas por regra: a = como esta hoje, d = como deveria ficar, fa/fd = frases */
 const ILUS = {};
@@ -191,40 +191,4 @@ function ilustra(id, sev, grande) {
   return `<div class="ilus${grande ? ' g' : ''}${soBom ? ' um' : ''}">` +
     (soBom ? '' : fig('bad', 'Como está hoje', 'ruim', e.a, e.fa)) +
     fig('ok', soBom ? 'Já está assim' : 'Como deveria ficar', 'bom', e.d, e.fd) + '</div>';
-}
-
-/* jornada ilustrada do pedido (substitui o diagrama de caixas) */
-function jornada(etapas) {
-  const n = etapas.length; if (!n) return '';
-  const X0 = 100, passo = n > 1 ? 800 / (n - 1) : 0, partes = [];
-  const rotulo = {terceiros: 'CEP e rua', interno: 'distância', saida: 'pedido', armazenamento: 'pedido'};
-  const corSev = {critica: '#7a0b0b', alta: '#b42318', media: '#b45309', baixa: '#1d4ed8', info: '#6b7280'};
-  const quebra = (t, m) => { const ps = String(t).split(' '), ls = []; let l = ''; ps.forEach(p => { if ((l + ' ' + p).trim().length > m) { ls.push(l); l = p; } else l = (l + ' ' + p).trim(); }); if (l) ls.push(l); return ls.slice(0, 3).join('\n'); };
-  etapas.forEach((e, i) => {
-    const x = Math.round(X0 + i * passo);
-    if (i) partes.push(seta(Math.round(X0 + (i - 1) * passo) + 58, 112, x - 58, 112, 'n', rotulo[e.tipo]));
-    if (e.tipo === 'entrada') partes.push(pessoa(x - 22, 100, '', C.blue), papel(x + 28, 104, ''));
-    else if (e.tipo === 'terceiros') partes.push(nuvem(x - 8, 100, '', {c: C.amber, f: C.amberBg}), pino(x + 32, 112), T(x, 168, 'fora do seu controle', {s: 12, c: C.amber}));
-    else if (e.tipo === 'interno') partes.push(engrenagem(x, 100, ''));
-    else if (e.tipo === 'saida') partes.push(envelope(x, 100, ''));
-    else partes.push(planilha(x, 100, ''));
-    partes.push(T(x, 190, e.nome, {s: 15, w: 700}), T(x, 208, quebra(e.detalhe, 26), {s: 12, w: 500, c: C.mut}));
-    const rel = relacionados(RULE_ETAPA[e.tipo] || []);
-    if (rel.length) {
-      const w = pior(rel);
-      partes.push(`<g class="alerta-svg" data-ids="${rel.map(a => a.id).join(',')}" tabindex="0" role="button" aria-label="${rel.length} alertas em ${esc(e.nome)}">` +
-        `<path d="M${x} 14L${x + 22} 52H${x - 22}z" fill="${corSev[w]}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>` +
-        `<text x="${x}" y="46" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${rel.length}</text></g>`);
-    }
-  });
-  return `<svg viewBox="0 0 1000 250" role="img" aria-label="Jornada do pedido" style="width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:14px">${partes.join('')}</svg>`;
-}
-
-/* a casa e as portas: quem consegue chegar em cada servico */
-function casa(sv, p) {
-  const partes = String(p.texto).split('/')[0].split(':'), porta_ = partes.length >= 3 ? partes[1] : partes[0], ex = p.exposta;
-  return `<svg viewBox="0 28 420 100" role="img" aria-hidden="true" style="width:100%;height:auto;display:block">` +
-    pessoa(40, 62, '', C.mut) + pessoa(88, 72, '', C.line) + T(64, 118, 'Qualquer pessoa', {s: 12}) +
-    (ex ? seta(112, 70, 172, 70, 'bad', 'entra') : xmarc(150, 70)) +
-    porta(215, 70, ex, 'porta ' + porta_) + servidor(335, 70, sv.servico, {led: ex ? C.bad : C.ok}) + `</svg>`;
 }

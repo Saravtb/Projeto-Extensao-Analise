@@ -3,172 +3,189 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Análise de segurança e privacidade</title>
+<title>Análise de segurança</title>
 <style>
+/*__FONTES__*/
 :root{
-  --bg:#f6f7f9; --card:#fff; --ink:#14181f; --muted:#4b5563; --line:#d9dde3;
-  --critica:#7a0b0b; --critica-bg:#f9d9d9;
-  --alta:#b42318; --alta-bg:#fdecea;
-  --media:#9a5b00; --media-bg:#fff3d6;
-  --baixa:#0b5cad; --baixa-bg:#e5f0fb;
-  --info:#4b5563; --info-bg:#eceef2;
-  --ok:#17663a; --ok-bg:#e3f4ea;
-  --foco:#1d4ed8;
+  --papel:#eceff1; --etq:#fff; --tinta:#14171c; --suave:#566070; --linha:#c9cfd6; --fita:#ffcf1f;
+  --critica:#b3261e; --alta:#d4500a; --media:#ffcf1f; --baixa:#1f5fbf; --info:#6b7280; --ok:#1f7a4c;
+  --foco:#1f5fbf;
 }
 *{box-sizing:border-box}
 html{font-size:18px}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
-.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
-h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
-h2{font-size:1.35rem;margin:42px 0 6px}
-.sub{color:var(--muted);margin:0}
-.topo{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start}
+body{margin:0;background:var(--papel);color:var(--tinta);font-family:'Barlow',system-ui,'Segoe UI',Arial,sans-serif;line-height:1.5}
+h1,h2,h3,.cod{font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif}
+svg text{font-family:inherit}
 button{font:inherit;cursor:pointer}
-button:focus-visible,summary:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
-.btn{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600}
-.btn:hover{background:#2b3340}
-.placar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:22px}
-.num{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-left-width:8px}
-.num b{display:block;font-size:2.2rem;line-height:1}
-.num span{color:var(--muted);font-size:.9rem}
-.num.critica{border-left-color:var(--critica)}.num.alta{border-left-color:var(--alta)}.num.media{border-left-color:var(--media)}.num.baixa{border-left-color:var(--baixa)}.num.info{border-left-color:var(--info)}.num.ok{border-left-color:var(--ok)}
-.leitura{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}
-.leitura p{margin:0}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 
-/* fluxo */
-.fluxo{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin-top:14px}
-.etapa{flex:1 1 170px;min-width:170px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 12px 14px;position:relative}
-.etapa h3{margin:0 0 2px;font-size:1rem}
-.etapa small{color:var(--muted);display:block;font-size:.78rem;word-break:break-word}
-.etapa p{margin:8px 0 0;font-size:.88rem}
-.etapa .tag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 7px;margin-bottom:6px;letter-spacing:.02em}
-.etapa.terceiros{border-style:dashed;border-color:var(--media);background:#fffaf0}
-.etapa.terceiros .tag{background:var(--media-bg);color:var(--media)}
-.etapa.entrada .tag{background:var(--baixa-bg);color:var(--baixa)}
-.etapa.interno .tag{background:var(--info-bg);color:var(--info)}
-.etapa.saida .tag,.etapa.armazenamento .tag{background:var(--alta-bg);color:var(--alta)}
-.seta{flex:0 0 28px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
-.chip{font-size:.72rem;border:1px solid var(--line);background:#fff;border-radius:99px;padding:1px 8px}
-.chip.dado{border-color:var(--alta);color:var(--alta);background:var(--alta-bg)}
-.chip.host{max-width:100%;overflow-wrap:anywhere;border-color:var(--media);color:var(--media);background:var(--media-bg);font-family:ui-monospace,Menlo,Consolas,monospace}
-.legenda{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:.85rem;color:var(--muted)}
-.infra{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
-.srv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.srv h3{margin:0;font-size:1rem}
-.srv code{font-size:.82rem}
-.porta{margin-top:8px;font-size:.88rem;padding:6px 10px;border-radius:8px}
-.porta.aberta{background:var(--alta-bg);color:var(--alta);font-weight:600}
-.porta.fechada{background:var(--ok-bg);color:var(--ok)}
+/* assinatura: fita de aviso, usada uma vez em cada tela */
+.fita{height:12px;background:repeating-linear-gradient(135deg,var(--fita) 0 16px,var(--tinta) 16px 32px)}
 
-/* visual */
-.barra-sev{display:flex;height:22px;border-radius:99px;overflow:hidden;margin-top:14px;border:1px solid var(--line);background:#fff}
-.barra-sev span{display:block;height:100%}
-.etapa.r-critica{outline:3px solid var(--critica);outline-offset:2px}.etapa.r-alta{outline:3px solid var(--alta);outline-offset:2px}.etapa.r-media{outline:3px solid var(--media);outline-offset:2px}.etapa.r-baixa{outline:3px solid var(--baixa);outline-offset:2px}.etapa.r-info{outline:3px solid var(--info);outline-offset:2px}
-.badge-alerta{margin-top:10px;display:inline-flex;gap:6px;align-items:center;border:0;border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:700}
-.badge-alerta.critica{background:var(--critica-bg);color:var(--critica)}.badge-alerta.alta{background:var(--alta-bg);color:var(--alta)}.badge-alerta.media{background:var(--media-bg);color:var(--media)}.badge-alerta.baixa{background:var(--baixa-bg);color:var(--baixa)}.badge-alerta.info{background:var(--info-bg);color:var(--info)}
-.rota{display:flex;align-items:center;gap:6px;margin-top:12px}
-.no{border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:.88rem;background:#fff;text-align:center;line-height:1.25}
-.no.net{background:var(--info-bg)}
-.no small{display:block;color:var(--muted);font-size:.72rem}
-.ponte{flex:1 1 90px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;font-weight:700;padding-bottom:6px;border-bottom:4px solid var(--alta);color:var(--alta)}
-.ponte.fechada{border-bottom:4px dashed var(--ok);color:var(--ok)}
-.ico{vertical-align:middle}
-.ico-w{display:inline-flex;color:var(--muted)}
-#apr .ico-grande{color:var(--muted);margin-bottom:-6px}
+.topo-in{max-width:1120px;margin:0 auto;padding:34px 24px 30px;display:grid;grid-template-columns:1fr 340px;gap:44px;align-items:start}
+.proj{margin:0;font-weight:600;color:var(--suave);font-size:1.05rem}
+h1{font-size:clamp(2.9rem,7.5vw,5.2rem);line-height:.92;font-weight:800;margin:8px 0 18px;letter-spacing:-.01em}
+.lead{font-size:1.3rem;max-width:30em;margin:0}
+.botoes{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{background:var(--tinta);color:#fff;border:0;border-radius:4px;padding:12px 22px;font-weight:700;font-size:1.05rem}
+.btn:hover{background:#2c323b}
 
-/* ilustracoes */
-.fluxo{display:block}
-.ilus{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.ilus.um{grid-template-columns:minmax(0,520px)}
-.fig{margin:0}
-.fig .rot{display:inline-block;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border-radius:99px;padding:3px 12px;margin-bottom:6px}
-.fig .rot.ruim{background:var(--alta-bg);color:var(--alta)}.fig .rot.bom{background:var(--ok-bg);color:var(--ok)}
-.fig figcaption{margin-top:6px;font-size:.92rem;font-weight:600}
-.ilus.g .fig figcaption{font-size:1.1rem}
-.alerta-svg{cursor:pointer}.alerta-svg:focus-visible{outline:3px solid var(--foco)}
-.srv .casa{margin-top:6px}
-@media (max-width:760px){.ilus{grid-template-columns:1fr}}
+/* etiqueta-resumo */
+.etq{background:var(--etq);border:2px solid var(--tinta);border-radius:4px}
+.etq-topo{background:var(--tinta);color:#fff;padding:10px 16px}
+.etq-topo small{display:block;font-size:.85rem;color:#c9cfd6}
+.etq-topo b{font-family:'Barlow Condensed',Arial,sans-serif;font-size:2.3rem;font-weight:800;line-height:1.05}
+.etq ul{list-style:none;margin:0;padding:12px 16px 4px}
+.etq li{display:grid;grid-template-columns:18px 34px 1fr;align-items:center;gap:8px;padding:3px 0;font-size:1rem}
+.etq li b{font-family:'Barlow Condensed',Arial,sans-serif;font-size:1.5rem;font-weight:800;text-align:right}
+.chip{width:14px;height:14px;border-radius:2px}
+.etq .barra{display:flex;height:14px;margin:8px 16px 16px;border:1px solid var(--tinta);background:#fff}
+.etq .barra span{display:block;height:100%}
+
+main{max-width:1120px;margin:0 auto;padding:10px 24px 80px}
+section{margin-top:54px}
+h2{font-size:2.2rem;line-height:1;font-weight:800;margin:0 0 6px}
+.sub{color:var(--suave);margin:0 0 18px;max-width:46em}
+
+/* trilha do pedido */
+.trilha{list-style:none;margin:30px 0 0;padding:0;display:flex;position:relative}
+.trilha::before{content:"";position:absolute;left:0;right:0;top:13px;border-top:4px solid var(--tinta)}
+.parada{flex:1 1 0;min-width:0;position:relative;padding:0 14px 0 0}
+.ponto{display:block;width:30px;height:30px;border:4px solid var(--tinta);background:#fff;border-radius:50%;position:relative}
+.parada.externo .ponto{background:var(--fita)}
+.parada h3{font-size:1.45rem;line-height:1.05;font-weight:700;margin:12px 0 4px}
+.parada p{margin:0;font-size:.95rem;color:var(--suave)}
+.parada .fora{display:inline-block;margin-top:8px;font-size:.88rem;font-weight:700;background:var(--fita);padding:1px 8px;border-radius:2px}
+.alerta{margin-top:10px;display:inline-block;border:0;border-radius:3px;padding:4px 12px;font-weight:700;font-size:.95rem}
+.lista-chips{margin:26px 0 0;display:grid;gap:8px}
+.lista-chips p{margin:0;font-size:1rem}
+.lista-chips b{font-weight:700}
+@media (max-width:820px){.trilha{flex-direction:column;gap:22px}.trilha::before{left:13px;right:auto;top:0;bottom:0;border-top:0;border-left:4px solid var(--tinta)}.parada{padding:0 0 0 46px}.ponto{position:absolute;left:0;top:0}.parada h3{margin-top:0}.topo-in{grid-template-columns:1fr}}
+
+/* portas */
+.portas{border-top:2px solid var(--tinta)}
+.porta{display:grid;grid-template-columns:150px 1fr auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px dashed var(--linha)}
+.porta h3{margin:0;font-size:1.6rem;font-weight:800;line-height:1}
+.porta small{display:block;color:var(--suave);font-size:.9rem}
+.selo{display:inline-block;font-weight:700;padding:3px 12px;border-radius:3px;color:#fff;background:var(--critica)}
+.selo.fechada{background:var(--ok)}
+@media (max-width:640px){.porta{grid-template-columns:1fr;gap:6px}}
 
 /* achados */
-.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.filtro{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600}
-.filtro[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-details.achado{background:var(--card);border:1px solid var(--line);border-left-width:8px;border-radius:14px;margin-bottom:10px}
-details.achado.critica{border-left-color:var(--critica)}details.achado.alta{border-left-color:var(--alta)}details.achado.media{border-left-color:var(--media)}details.achado.baixa{border-left-color:var(--baixa)}details.achado.info{border-left-color:var(--info)}details.achado.ok{border-left-color:var(--ok)}
-summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";margin-left:auto;font-size:1.4rem;color:var(--muted)}
-details[open]>summary::after{content:"\2212"}
-.pill{font-size:.78rem;font-weight:700;border-radius:99px;padding:3px 11px;white-space:nowrap}
-.pill.critica{background:var(--critica-bg);color:var(--critica)}.pill.alta{background:var(--alta-bg);color:var(--alta)}.pill.media{background:var(--media-bg);color:var(--media)}.pill.baixa{background:var(--baixa-bg);color:var(--baixa)}.pill.info{background:var(--info-bg);color:var(--info)}.pill.ok{background:var(--ok-bg);color:var(--ok)}
-.titulo{font-weight:650;flex:1 1 300px}
-.corpo{padding:0 18px 18px;display:grid;gap:12px}
-.bloco h4{margin:0 0 2px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.bloco p{margin:0}
-.analogia{background:var(--bg);border-radius:10px;padding:10px 12px;font-style:italic}
-.onde{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--muted);word-break:break-word}
-.onde div{margin-top:2px}
-.certeza{font-size:.75rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;background:var(--info-bg);color:var(--info)}
-.rodape{margin-top:46px;padding:16px 18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.9rem}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.filtro{border:2px solid var(--tinta);background:#fff;border-radius:4px;padding:5px 14px;font-weight:700}
+.filtro[aria-pressed="true"]{background:var(--tinta);color:#fff}
+details.vol{background:var(--etq);border:1px solid var(--linha);border-radius:4px;margin-bottom:10px}
+details.vol[open]{border-color:var(--tinta)}
+details.vol>summary{display:grid;grid-template-columns:116px 1fr auto;align-items:stretch;cursor:pointer;list-style:none}
+details.vol>summary::-webkit-details-marker{display:none}
+.tarja{display:flex;flex-direction:column;justify-content:center;padding:10px 14px;color:#fff;border-radius:3px 0 0 3px}
+.tarja .cod{font-size:1.65rem;font-weight:800;line-height:1}
+.tarja span{font-size:.88rem;font-weight:600}
+.s-critica{background:var(--critica)}.s-alta{background:var(--alta)}.s-media{background:var(--media);color:var(--tinta)}.s-baixa{background:var(--baixa)}.s-info{background:var(--info)}.s-ok{background:var(--ok)}
+.tit{padding:12px 18px;font-size:1.12rem;font-weight:600;display:flex;align-items:center}
+.lado{display:flex;align-items:center;gap:12px;padding:0 18px}
+.conf{font-size:.85rem;font-weight:600;border:1px solid var(--suave);color:var(--suave);padding:1px 8px;border-radius:3px;white-space:nowrap}
+.mais{width:20px;height:20px;position:relative}
+.mais::before,.mais::after{content:"";position:absolute;background:var(--tinta);left:2px;right:2px;top:9px;height:2px}
+.mais::after{transform:rotate(90deg)}
+details[open] .mais::after{display:none}
+.corpo{padding:20px 24px 24px;display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;border-top:2px dashed var(--linha)}
+.corpo h4{margin:0 0 2px;font-size:1rem;font-weight:700;color:var(--suave)}
+.corpo p{margin:0;max-width:34em}
+.analogia{border-left:6px solid var(--fita);padding:2px 0 2px 14px;font-style:italic;margin-top:12px}
+.tec{grid-column:1/-1;font-size:.9rem;color:var(--suave);border-top:1px solid var(--linha);padding-top:12px}
+.tec .onde{margin-top:6px;font-size:.85rem;word-break:break-word}
+.corpo .acoes{grid-column:1/-1}
+.btn-claro{background:#fff;color:var(--tinta);border:2px solid var(--tinta);border-radius:4px;padding:7px 16px;font-weight:700}
+.btn-claro:hover{background:var(--fita)}
+.grupo{font-size:1.5rem;font-weight:800;margin:30px 0 10px}
+@media (max-width:760px){.corpo{grid-template-columns:1fr}details.vol>summary{grid-template-columns:86px 1fr}.lado{display:none}}
 
-/* modo apresentacao */
-#apr{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:10}
+.rodape{margin-top:50px;color:var(--suave);font-size:.95rem;max-width:52em;border-top:2px solid var(--tinta);padding-top:14px}
+
+/* cenas */
+.ilus{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ilus.um{grid-template-columns:minmax(0,560px)}
+.fig{margin:0}
+.fig .rot{display:inline-block;font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:1.2rem;color:#fff;padding:1px 12px;border-radius:3px 3px 0 0}
+.fig .rot.ruim{background:var(--critica)}.fig .rot.bom{background:var(--ok)}
+.fig svg{display:block}
+.fig figcaption{margin-top:8px;font-size:1.05rem}
+@media (max-width:760px){.ilus{grid-template-columns:1fr}}
+
+/* modo apresentacao: uma ideia por tela */
+#apr{position:fixed;inset:0;background:var(--etq);display:none;flex-direction:column;z-index:10}
 #apr.on{display:flex}
-#apr .barra{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line);background:#fff}
-#apr .cena{flex:1;overflow:auto;padding:20px 6vw;display:flex;flex-direction:column;justify-content:flex-start;gap:14px;border-left:14px solid var(--line)}
-#apr .cena.critica{border-left-color:var(--critica)}#apr .cena.alta{border-left-color:var(--alta)}#apr .cena.media{border-left-color:var(--media)}#apr .cena.baixa{border-left-color:var(--baixa)}#apr .cena.info{border-left-color:var(--info)}#apr .cena.ok{border-left-color:var(--ok)}
-#apr h2{font-size:2rem;line-height:1.15;margin:0}
-#apr .grande{font-size:1.2rem;margin:0}
-#apr .par{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-#apr .par h4{margin:0 0 4px;font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-#apr .par p{font-size:1rem;margin:0}
-#apr .nav{display:flex;gap:10px;align-items:center}
-#apr .nav button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-weight:600}
-@media (max-width:760px){html{font-size:16px}.seta{display:none}.fluxo{gap:10px}#apr .par{grid-template-columns:1fr}#apr h2{font-size:1.7rem}}
-@media print{.btn,.filtros,#apr{display:none!important}details.achado .corpo{display:grid}}
+#apr .barra-apr{display:flex;justify-content:space-between;align-items:center;padding:10px 28px;border-bottom:2px solid var(--tinta);gap:16px}
+#apr .nav{display:flex;gap:8px;align-items:center}
+#apr .nav button{background:#fff;border:2px solid var(--tinta);border-radius:4px;padding:6px 16px;font-weight:700}
+#apr .cena{flex:1;overflow:auto;padding:26px 6vw 30px;display:flex;flex-direction:column;gap:18px}
+#apr .etiq-apr{display:flex;align-items:center;gap:12px}
+#apr .tarja{border-radius:3px;flex-direction:row;align-items:baseline;gap:12px;padding:4px 14px}
+#apr h2{font-size:clamp(2.2rem,5vw,3.6rem);line-height:.98;margin:0;max-width:22em}
+#apr .grande{font-size:1.3rem;margin:0;max-width:44em}
+#apr .corrige{font-size:1.1rem;max-width:50em;padding:8px 14px;background:var(--papel);border-radius:3px}
+#apr .corrige b{font-weight:700}
+#apr .analogia{font-size:1.25rem}
+#apr .abertura h2{font-size:clamp(3rem,9vw,6.4rem)}
+#apr .chips-ab{display:flex;gap:10px;flex-wrap:wrap}
+#apr .chips-ab span{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:1.6rem;padding:2px 16px;border-radius:3px;color:#fff}
+@media (prefers-reduced-motion:no-preference){details.vol[open] .corpo{animation:abre .18s ease-out}@keyframes abre{from{opacity:.4}to{opacity:1}}}
+@media print{.btn,.filtros,#apr,.acoes{display:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="pt-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6472"/></marker><marker id="pt-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b42318"/></marker><marker id="pt-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#17663a"/></marker></defs></svg>
-<div class="wrap">
-  <div class="topo">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="pt-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#566070"/></marker>
+<marker id="pt-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker>
+<marker id="pt-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f7a4c"/></marker>
+</defs></svg>
+
+<header>
+  <div class="fita"></div>
+  <div class="topo-in">
     <div>
-      <h1>Análise de segurança e privacidade</h1>
-      <p class="sub" id="meta"></p>
+      <p class="proj" id="proj"></p>
+      <h1 id="titulo">Análise de segurança</h1>
+      <p class="lead" id="lead"></p>
+      <div class="botoes"><button class="btn" id="btnApr">Apresentar em tela cheia</button></div>
     </div>
-    <button class="btn" id="btnApr">Modo apresentação</button>
+    <aside class="etq" aria-label="Resumo">
+      <div class="etq-topo"><small>Nível de atenção</small><b id="nivel"></b></div>
+      <ul id="placar"></ul>
+      <div class="barra" id="barra"></div>
+    </aside>
   </div>
+</header>
 
-  <div class="placar" id="placar"></div>
-  <div class="barra-sev" id="barra"></div>
-  <div class="leitura"><p id="leitura"></p></div>
+<main>
+  <section id="sec-trilha">
+    <h2>O caminho do pedido</h2>
+    <p class="sub">Cada parada é um ponto por onde os dados do cliente passam. O botão colorido mostra quantos alertas existem ali.</p>
+    <ol class="trilha" id="trilha"></ol>
+    <div class="lista-chips" id="chips"></div>
+  </section>
 
-  <h2>Por onde os dados passam</h2>
-  <p class="sub">Acompanhe um pedido do começo ao fim. Cada desenho é uma etapa, e o triângulo mostra quantos alertas existem ali.</p>
-  <div class="fluxo" id="fluxo"></div>
-  <div class="legenda">
-    <span>Triângulo com número: alertas nessa etapa (clique para ver)</span>
-  </div>
+  <section id="sec-portas">
+    <h2>Portas abertas</h2>
+    <p class="sub">Cada serviço tem uma porta de entrada. Porta aberta significa que qualquer pessoa na rede consegue chegar até ela.</p>
+    <div class="portas" id="portas"></div>
+  </section>
 
-  <h2>Onde o sistema roda</h2>
-  <p class="sub">Cada serviço é como uma casa, e a porta é a entrada. Porta aberta: qualquer pessoa na rede consegue entrar.</p>
-  <div class="infra" id="infra"></div>
+  <section id="sec-achados">
+    <h2>O que encontramos</h2>
+    <p class="sub">Clique em um item para ler a explicação em linguagem simples.</p>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por gravidade"></div>
+    <div id="lista"></div>
+  </section>
 
-  <h2>O que encontramos</h2>
-  <p class="sub">Clique em um item para ler a explicação em linguagem simples.</p>
-  <div class="filtros" id="filtros" role="group" aria-label="Filtrar por gravidade"></div>
-  <div id="lista"></div>
+  <p class="rodape">A ferramenta lê os arquivos do projeto e não executa o sistema. Itens marcados como "a confirmar" dependem de algo que o repositório não mostra, como o arquivo .env. A gravidade indica a prioridade de correção, não que algo já tenha acontecido. A busca por senhas é feita por padrões e não garante 100%.</p>
+</main>
 
-  <div class="rodape">
-    <b>Como ler esta análise.</b> A ferramenta lê os arquivos do repositório e não executa o sistema. Itens marcados
-    como "a confirmar" dependem de algo que o repositório não mostra, como o arquivo .env. A gravidade indica
-    prioridade de correção, não que algo já tenha acontecido. A busca por senhas é por padrões e não garante 100%.
-  </div>
-</div>
-
-<div id="apr" role="dialog" aria-modal="true" aria-label="Modo apresentação">
-  <div class="barra">
+<div id="apr" role="dialog" aria-modal="true" aria-label="Apresentação">
+  <div class="fita"></div>
+  <div class="barra-apr">
     <span id="aprPos"></span>
     <div class="nav">
       <button id="aprAnt">Anterior</button>
@@ -183,136 +200,129 @@ details[open]>summary::after{content:"\2212"}
 const D = __DADOS__;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SEV = {critica:'Crítica', alta:'Alta', media:'Média', baixa:'Baixa', info:'Observação', ok:'Ponto positivo'};
-const TAG = {entrada:'ENTRADA', terceiros:'SERVIÇO EXTERNO', interno:'INTERNO', saida:'SAÍDA', armazenamento:'ARMAZENAMENTO'};
-
-$('#meta').textContent = `Projeto: ${D.projeto}  |  Gerado em ${D.data.split('-').reverse().join('/')}  |  ${D.resumo.arquivos} arquivos lidos`;
-
-// placar
-const ordem = ['critica','alta','media','baixa','info','ok'];
-$('#placar').innerHTML = ordem.map(s =>
-  `<div class="num ${s}"><b>${D.contagem[s]}</b><span>${SEV[s]}${['critica','alta','media','baixa'].includes(s)?' prioridade':''}</span></div>`).join('');
-const c = D.contagem;
-const grav = D.achados.filter(a => ['critica','alta','media'].includes(a.severidade));
-const maior = grav.length ? grav[0].severidade : null;
-const topo = [...new Set(grav.filter(a => a.severidade===maior).map(a => a.categoria))];
-$('#leitura').innerHTML = `Nível de atenção geral: <b>${esc(D.nivel)}</b>. Foram encontrados <b>${c.critica + c.alta + c.media + c.baixa}</b> pontos de melhoria e <b>${c.ok}</b> boas práticas já presentes.${topo.length ? ` Os itens de maior prioridade estão em: ${topo.map(esc).join(', ')}.` : ''}`;
-
-// icones e ajudas visuais
+const SEV = {critica:'Crítica', alta:'Alta', media:'Média', baixa:'Baixa', info:'Observação', ok:'Já está bom'};
+const SEVN = {critica:'Crítico', alta:'Alto', media:'Médio', baixa:'Baixo', info:'Observação', ok:'Bom'};
 const RANK = {critica:0, alta:1, media:2, baixa:3, info:4, ok:5};
-const COR = {critica:'var(--critica)', alta:'var(--alta)', media:'var(--media)', baixa:'var(--baixa)', info:'#9aa1ac'};
-const ICONES = {
-  'Infraestrutura':'<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
-  'Privacidade':'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  'Exposição de informações':'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  'Segredos':'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
-  'Entrada de dados':'<path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/>',
-  'Confiabilidade':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  'Disponibilidade':'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
-  'Negócio':'<circle cx="12" cy="12" r="9"/><path d="M12 6v2m0 8v2M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5"/>',
-  'Integração':'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/>',
-  'Código':'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
-  'Geral':'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>'
-};
-const svg = (d, t=22) => `<svg class="ico" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ico = (cat, t) => svg(ICONES[cat] || ICONES['Geral'], t);
-const CAD_ABERTO = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>';
-const CAD_FECHADO = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+const ORDEM = ['critica','alta','media','baixa','info','ok'];
+const c = D.contagem;
+const COR = {critica:'var(--critica)', alta:'var(--alta)', media:'var(--media)', baixa:'var(--baixa)', info:'var(--info)', ok:'var(--ok)'};
+/*__ILUSTRACOES__*/
 
-// barra de distribuicao dos alertas
-const total = ['critica','alta','media','baixa','info'].reduce((n,k) => n + (c[k]||0), 0) || 1;
+// cabecalho
+const temFluxo = D.fluxo.etapas.length > 0;
+$('#proj').textContent = D.projeto + '  |  ' + D.data.split('-').reverse().join('/') + '  |  ' + D.resumo.arquivos + ' arquivos lidos';
+if (temFluxo) $('#titulo').textContent = 'Onde o pedido corre risco';
+const problemas = c.critica + c.alta + c.media + c.baixa;
+$('#lead').textContent = `${problemas} pontos pedem atenção.` + (c.critica ? ` ${c.critica} ${c.critica>1?'são críticos':'é crítico'} e deveriam ser resolvidos antes de o sistema ficar aberto na internet.` : '') + (c.ok ? ` ${c.ok} boas práticas já estão no lugar.` : '');
+$('#nivel').textContent = D.nivel.charAt(0).toUpperCase() + D.nivel.slice(1);
+$('#placar').innerHTML = ORDEM.filter(k => c[k]).map(k => `<li><span class="chip" style="background:${COR[k]}"></span><b>${c[k]}</b><span>${SEV[k]}</span></li>`).join('');
+const totalBarra = ['critica','alta','media','baixa','info'].reduce((n,k) => n + (c[k]||0), 0) || 1;
 $('#barra').setAttribute('role','img');
-$('#barra').setAttribute('aria-label','Distribuição dos alertas: ' + ['critica','alta','media','baixa','info'].map(k => `${c[k]||0} ${SEV[k].toLowerCase()}`).join(', '));
-$('#barra').innerHTML = ['critica','alta','media','baixa','info'].filter(k => c[k]).map(k => `<span style="width:${c[k]*100/total}%;background:${COR[k]}" title="${SEV[k]}: ${c[k]}"></span>`).join('');
+$('#barra').setAttribute('aria-label','Distribuição dos alertas por gravidade');
+$('#barra').innerHTML = ['critica','alta','media','baixa','info'].filter(k => c[k]).map(k => `<span style="width:${c[k]*100/totalBarra}%;background:${COR[k]}" title="${SEV[k]}: ${c[k]}"></span>`).join('');
 
-// alertas por etapa e por servico (liga o fluxo aos achados)
+// ligacao entre etapas, servicos e achados
 const RULE_ETAPA = {entrada:['N8N001','N8N003','N8N010'], terceiros:['N8N004'], interno:['N8N013'], saida:['N8N002','N8N006','N8N012'], armazenamento:['N8N005','N8N011']};
 const regrasSrv = (nome, img) => /n8n/i.test(nome+img) ? ['DC001','DC002','DC003','DC006'] : /waha|whatsapp/i.test(nome+img) ? ['DC004','DC007','DC003','DC006'] : ['DC003','DC006','DC008'];
 const relacionados = ids => D.achados.filter(a => ids.includes(a.id) && a.severidade !== 'ok');
 const pior = rel => rel.reduce((m,a) => RANK[a.severidade] < RANK[m] ? a.severidade : m, rel[0].severidade);
-const badge = rel => rel.length ? `<button class="badge-alerta ${pior(rel)}" data-ids="${rel.map(a => a.id).join(',')}">${rel.length} ${rel.length>1?'alertas':'alerta'}: ver detalhes</button>` : '';
+const botaoAlerta = rel => rel.length ? `<button class="alerta s-${pior(rel)}" data-ids="${rel.map(a => a.id).join(',')}">${rel.length} ${rel.length>1?'alertas':'alerta'}</button>` : '';
 
-/*__ILUSTRACOES__*/
-// fluxo
-const chipsPessoais = [...new Set(D.fluxo.etapas.flatMap(e => e.tipo==='entrada' ? e.dados : []))].map(d => `<span class="chip dado">${esc(d)}</span>`).join('');
-const chipsExternos = [...new Set(D.fluxo.etapas.flatMap(e => e.externos||[]))].map(h => `<span class="chip host">${esc(h)}</span>`).join('');
-$('#fluxo').innerHTML = jornada(D.fluxo.etapas) +
-  (chipsPessoais ? `<p class="sub" style="margin-top:12px">Dados pessoais que viajam no pedido:</p><div class="chips">${chipsPessoais}</div>` : '') +
-  (chipsExternos ? `<p class="sub" style="margin-top:10px">Serviços externos consultados (fora do controle da empresa):</p><div class="chips">${chipsExternos}</div>` : '');
-
-// infra: a casa e as portas
-$('#infra').innerHTML = D.fluxo.infra.map(sv => {
-  const rel = relacionados(regrasSrv(sv.servico, sv.imagem));
-  const cenas = sv.portas.length ? sv.portas.map(p => `<div class="casa">${casa(sv, p)}</div>`).join('') : `<div class="porta fechada">Sem portas publicadas</div>`;
-  return `<div class="srv"><h3>${esc(sv.servico)}</h3><code>${esc(sv.imagem)}</code>${cenas}${badge(rel)}</div>`;
+// trilha
+$('#trilha').innerHTML = D.fluxo.etapas.map(e => {
+  const rel = relacionados(RULE_ETAPA[e.tipo] || []);
+  return `<li class="parada ${e.tipo==='terceiros'?'externo':''}"><span class="ponto"></span><h3>${esc(e.nome)}</h3><p>${esc(e.detalhe)}</p>${e.tipo==='terceiros'?'<span class="fora">fora do seu controle</span><br>':''}${botaoAlerta(rel)}</li>`;
 }).join('');
-document.addEventListener('keydown', ev => { if ((ev.key==='Enter'||ev.key===' ') && ev.target.classList && ev.target.classList.contains('alerta-svg')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
-document.addEventListener('click', ev => {
-  const b = ev.target.closest('.badge-alerta, .alerta-svg'); if (!b) return;
-  const id = b.dataset.ids.split(',')[0];
-  filtro = 'todos'; filtros(); lista();
-  const d = document.querySelector(`details[data-id="${id}"]`);
-  if (d) { d.open = true; d.scrollIntoView({behavior:'smooth', block:'center'}); }
-});
+if (!temFluxo) $('#sec-trilha').style.display = 'none';
+const pess = [...new Set(D.fluxo.etapas.flatMap(e => e.tipo==='entrada' ? e.dados : []))];
+const ext = [...new Set(D.fluxo.etapas.flatMap(e => e.externos||[]))];
+$('#chips').innerHTML = (pess.length ? `<p><b>Dados pessoais no caminho:</b> ${pess.map(esc).join(', ')}.</p>` : '') + (ext.length ? `<p><b>Serviços de fora consultados:</b> ${ext.map(esc).join(', ')}.</p>` : '');
+
+// portas
+const linhasPortas = D.fluxo.infra.flatMap(sv => (sv.portas.length ? sv.portas : [null]).map(p => ({sv, p})));
+$('#portas').innerHTML = linhasPortas.map(({sv, p}) => {
+  const rel = relacionados(regrasSrv(sv.servico, sv.imagem));
+  const partes = p ? String(p.texto).split('/')[0].split(':') : [];
+  const porta = p ? (partes.length >= 3 ? partes[1] : partes[0]) : '';
+  const estado = !p ? 'Sem porta publicada' : p.exposta ? `Porta ${esc(porta)}: qualquer pessoa na rede consegue chegar` : `Porta ${esc(porta)}: só este computador acessa`;
+  return `<div class="porta"><div><h3>${esc(sv.servico)}</h3><small>${esc(sv.imagem)}</small></div><div><span class="selo ${p && !p.exposta ? 'fechada' : ''}">${p ? (p.exposta ? 'Aberta' : 'Fechada') : 'Sem porta'}</span> ${estado}</div><div>${botaoAlerta(rel)}</div></div>`;
+}).join('');
+if (!linhasPortas.length) $('#sec-portas').style.display = 'none';
 
 // achados
 function corpo(a){
-  const ev = a.evidencia.map(e => `<div>${esc(e)}</div>`).join('');
+  const ev = (a.evidencia||[]).map(e => `<div>${esc(e)}</div>`).join('');
+  const dir = [a.impacto ? `<div><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div>` : '', a.correcao ? `<div style="margin-top:14px"><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div>` : ''].join('');
   return `<div class="corpo">
-    ${ilustra(a.id, a.severidade)}
-    <div class="bloco"><h4>Em palavras simples</h4><p>${esc(a.simples)}</p></div>
-    <div class="analogia">${esc(a.analogia)}</div>
-    ${a.impacto?`<div class="bloco"><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div>`:''}
-    ${a.correcao?`<div class="bloco"><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div>`:''}
-    ${a.tecnico?`<div class="bloco"><h4>Detalhe técnico</h4><p>${esc(a.tecnico)}</p></div>`:''}
-    <div class="bloco"><h4>Onde está</h4><div class="onde"><div>${esc(a.onde)}</div>${ev}</div></div>
+    <div><h4>Em palavras simples</h4><p>${esc(a.simples)}</p>${a.analogia ? `<p class="analogia">${esc(a.analogia)}</p>` : ''}</div>
+    <div>${dir}</div>
+    <div class="acoes"><button class="btn-claro" data-tela="${esc(a.id)}">Ver em tela cheia</button></div>
+    <div class="tec">${a.tecnico ? `<div>${esc(a.tecnico)}</div>` : ''}<div class="onde">${esc(a.onde)}</div>${ev ? `<div class="onde">${ev}</div>` : ''}</div>
   </div>`;
 }
 let filtro = 'todos';
+function volume(a){
+  return `<details class="vol" data-id="${esc(a.id)}"><summary><div class="tarja s-${a.severidade}"><span class="cod">${esc(a.id)}</span><span>${SEV[a.severidade]}</span></div><div class="tit">${esc(a.titulo)}</div><div class="lado">${a.certeza==='a confirmar'?'<span class="conf">a confirmar</span>':''}<span class="mais" aria-hidden="true"></span></div></summary>${corpo(a)}</details>`;
+}
 function lista(){
-  $('#lista').innerHTML = D.achados.filter(a => filtro==='todos' || a.severidade===filtro).map(a =>
-    `<details class="achado ${a.severidade}" data-id="${esc(a.id)}"><summary><span class="pill ${a.severidade}">${SEV[a.severidade]}</span><span class="ico-w">${ico(a.categoria,20)}</span><span class="titulo">${esc(a.titulo)}</span>` +
-    `${a.certeza==='a confirmar'?'<span class="certeza">a confirmar</span>':''}</summary>${corpo(a)}</details>`).join('');
+  const itens = D.achados.filter(a => filtro==='todos' || a.severidade===filtro);
+  const prob = itens.filter(a => a.severidade !== 'ok'), bons = itens.filter(a => a.severidade === 'ok');
+  $('#lista').innerHTML = prob.map(volume).join('') + (bons.length ? `<h3 class="grupo">O que já está bom</h3>` + bons.map(volume).join('') : '');
 }
 function filtros(){
-  const itens = [['todos','Todos ('+D.achados.length+')']].concat(ordem.filter(s=>c[s]).map(s=>[s,SEV[s]+' ('+c[s]+')']));
+  const itens = [['todos','Todos ('+D.achados.length+')']].concat(ORDEM.filter(k=>c[k]).map(k=>[k,SEV[k]+' ('+c[k]+')']));
   $('#filtros').innerHTML = itens.map(([k,t]) => `<button class="filtro" data-k="${k}" aria-pressed="${k===filtro}">${t}</button>`).join('');
   document.querySelectorAll('.filtro').forEach(b => b.onclick = () => { filtro = b.dataset.k; filtros(); lista(); });
 }
 filtros(); lista();
 
-// modo apresentacao: abertura + um slide por achado (sem positivos no meio, eles vem no fim)
-const cenas = [{abertura:true}].concat(D.achados);
-let pos = 0;
-function cena(){
-  const a = cenas[pos], el = $('#cena');
-  $('#aprPos').textContent = `${pos+1} de ${cenas.length}`;
-  if(a.abertura){
-    el.className = 'cena';
-    el.innerHTML = `<h2>${esc(D.projeto)}</h2><p class="grande">Nível de atenção: <b>${esc(D.nivel)}</b></p>
-      <p class="grande">${c.critica} crítica, ${c.alta} alta, ${c.media} média, ${c.baixa} baixa prioridade. ${c.ok} boas práticas encontradas.</p>
-      <p class="grande" style="color:var(--muted)">Use as setas do teclado para avançar.</p>`;
+document.addEventListener('click', ev => {
+  const al = ev.target.closest('.alerta');
+  if (al) {
+    const id = al.dataset.ids.split(',')[0];
+    filtro = 'todos'; filtros(); lista();
+    const d = document.querySelector(`details.vol[data-id="${id}"]`);
+    if (d) { d.open = true; d.scrollIntoView({behavior:'smooth', block:'center'}); }
     return;
   }
-  el.className = 'cena ' + a.severidade;
-  el.innerHTML = `<div class="ico-grande">${ico(a.categoria,44)}</div><div><span class="pill ${a.severidade}" style="font-size:1rem">${SEV[a.severidade]}</span>${a.certeza==='a confirmar'?'<span class="certeza">a confirmar</span>':''}</div>
+  const t = ev.target.closest('[data-tela]');
+  if (t) abrir(t.dataset.tela);
+});
+
+// apresentacao
+const cenas = [{abertura:true}].concat(D.achados);
+let pos = 0;
+function desenha(){
+  const a = cenas[pos], el = $('#cena');
+  $('#aprPos').textContent = `${pos+1} de ${cenas.length}`;
+  if (a.abertura) {
+    el.innerHTML = `<div class="abertura"><p class="grande" style="margin-bottom:6px">${esc(D.projeto)}</p><h2>${esc($('#titulo').textContent)}</h2></div>
+      <p class="grande">Nível de atenção: <b>${esc(SEVN[{crítico:'critica',alto:'alta',médio:'media',baixo:'baixa'}[D.nivel]] || D.nivel)}</b></p>
+      <div class="chips-ab">${ORDEM.filter(k=>c[k]).map(k=>`<span class="s-${k}">${c[k]} ${SEV[k].toLowerCase()}</span>`).join('')}</div>
+      <p class="grande" style="color:var(--suave)">Use as setas do teclado para avançar.</p>`;
+    return;
+  }
+  el.innerHTML = `<div class="etiq-apr"><div class="tarja s-${a.severidade}"><span class="cod">${esc(a.id)}</span><span>${SEV[a.severidade]}</span></div>${a.certeza==='a confirmar'?'<span class="conf">a confirmar</span>':''}</div>
     <h2>${esc(a.titulo)}</h2>
     ${ilustra(a.id, a.severidade, true)}
     <p class="grande">${esc(a.simples)}</p>
-    <div class="analogia grande">${esc(a.analogia)}</div>
-    ${a.impacto||a.correcao?`<div class="par"><div><h4>O que pode acontecer</h4><p>${esc(a.impacto)}</p></div><div><h4>Como corrigir</h4><p>${esc(a.correcao)}</p></div></div>`:''}`;
+    ${a.analogia ? `<p class="analogia">${esc(a.analogia)}</p>` : ''}
+    ${a.correcao ? `<p class="corrige"><b>Como corrigir:</b> ${esc(a.correcao)}</p>` : ''}`;
   el.scrollTop = 0;
 }
-const abrir = () => { $('#apr').classList.add('on'); pos = 0; cena(); $('#aprProx').focus(); };
+function abrir(id){
+  const i = id ? cenas.findIndex(x => x.id === id) : 0;
+  pos = i > 0 ? i : 0; desenha(); $('#apr').classList.add('on'); $('#aprProx').focus();
+}
 const fechar = () => { $('#apr').classList.remove('on'); $('#btnApr').focus(); };
-const mover = d => { pos = Math.max(0, Math.min(cenas.length-1, pos+d)); cena(); };
-$('#btnApr').onclick = abrir; $('#aprFim').onclick = fechar;
+const mover = d => { pos = Math.max(0, Math.min(cenas.length-1, pos+d)); desenha(); };
+$('#btnApr').onclick = () => abrir(); $('#aprFim').onclick = fechar;
 $('#aprProx').onclick = () => mover(1); $('#aprAnt').onclick = () => mover(-1);
 document.addEventListener('keydown', e => {
-  if(!$('#apr').classList.contains('on')) return;
-  if(e.key==='Escape') fechar();
-  else if(e.key==='ArrowRight' || e.key==='PageDown' || e.key===' '){ e.preventDefault(); mover(1); }
-  else if(e.key==='ArrowLeft' || e.key==='PageUp'){ e.preventDefault(); mover(-1); }
+  if (!$('#apr').classList.contains('on')) return;
+  if (e.key==='Escape') fechar();
+  else if (e.key==='ArrowRight' || e.key==='PageDown' || e.key===' ') { e.preventDefault(); mover(1); }
+  else if (e.key==='ArrowLeft' || e.key==='PageUp') { e.preventDefault(); mover(-1); }
 });
 </script>
 </body>
