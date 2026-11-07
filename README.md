@@ -1,4 +1,11 @@
-# Projeto Extensão — Análise de Segurança
+# Lacre
+
+Análise de segurança e privacidade (LGPD) para automações de entrega.
+
+O nome vem do lacre de encomenda: o selo que mostra se alguém mexeu no pacote
+antes de chegar ao destino. A ferramenta faz isso com o projeto, mostrando onde
+os dados do cliente podem ser vistos ou alterados no caminho. O nome é só de
+exibição; o pacote Python continua se chamando `security_scanner`.
 
 Ferramenta de linha de comando que analisa estaticamente projetos de
 **automação de entregas/coletas via WhatsApp + n8n** (como o fluxo
@@ -9,12 +16,12 @@ segredos expostos e falta de validação de entrada.
 Ela nasceu da análise do projeto `projeto-extensao-cyber-dados`, que
 implementa a automação com:
 
-- **n8n** — orquestração do fluxo (formulário → cálculo de rota/preço →
+- **n8n** - orquestração do fluxo (formulário → cálculo de rota/preço →
   e-mail → planilha);
-- **WAHA** — gateway HTTP para o WhatsApp Business;
-- **api.py** — script Python equivalente ao Code node do n8n (CEP →
+- **WAHA** - gateway HTTP para o WhatsApp Business;
+- **api.py** - script Python equivalente ao Code node do n8n (CEP →
   lat/long via ViaCEP + Nominatim → rota via OSRM);
-- **docker-compose.yaml** — orquestra os dois containers.
+- **docker-compose.yaml** - orquestra os dois containers.
 
 A ferramenta foi escrita para esse tipo de stack, mas os checks de
 Docker Compose, segredos e Python são genéricos e reaproveitáveis em
@@ -37,7 +44,7 @@ python3 -m security_scanner sample_target --format html --title "BR Entregas" --
 # Saída em JSON (para integrar com outra ferramenta/CI)
 python3 -m security_scanner sample_target --format json
 
-# Fazer a análise falhar (exit code 1) se houver algo CRITICAL ou pior — útil em CI
+# Fazer a análise falhar (exit code 1) se houver algo CRITICAL ou pior - útil em CI
 python3 -m security_scanner sample_target --fail-on CRITICAL
 ```
 
@@ -49,13 +56,27 @@ ferramenta. O relatório gerado a partir dela está em
 
 ## Painel HTML para apresentação
 
-`--format html` gera um arquivo único que abre direto no navegador, pensado para público
-sem formação em cibersegurança: mostra por onde os dados passam (com os dados pessoais e os
-serviços externos destacados), as portas abertas, e cada achado com explicação simples,
-analogia, o que pode acontecer, como corrigir e onde está. O botão "Modo apresentação" mostra
-um achado por tela (setas do teclado, Esc para sair). Cada achado tem uma cena desenhada, "como está hoje" e "como deveria ficar" (biblioteca em `security_scanner/templates/ilustracoes.js`), e o fluxo é uma jornada ilustrada do pedido. E-mails aparecem mascarados.
-Achados que dependem de algo fora do repositório (por exemplo o `.env`) aparecem como
-"a confirmar". As explicações ficam em `security_scanner/explain.py`. Exemplo pronto em
+`--format html` gera um arquivo único, com as fontes embutidas, que abre direto no navegador.
+Foi pensado para público sem formação em cibersegurança.
+
+**Tela principal**
+- Cabeçalho com uma etiqueta de remessa: nível de atenção, contagem por gravidade e um
+  código de barras em que cada traço é um alerta (mais largo quanto mais grave).
+- "O caminho do pedido": as paradas por onde os dados passam, com os serviços de fora
+  destacados e o número de alertas de cada parada.
+- "Portas abertas": cada serviço Docker, se a porta está aberta ou fechada.
+- "O que encontramos": lista com filtro por gravidade. Cada item abre com explicação em
+  palavras simples, analogia, o que pode acontecer, como corrigir e onde está.
+- Achados que dependem de algo fora do repositório (por exemplo o `.env`) aparecem como
+  "a confirmar". E-mails aparecem mascarados.
+
+**Modo apresentação** ("Apresentar em tela cheia", setas do teclado, Esc para sair)
+- Capa e um slide por achado, todos com o mesmo padrão e sem rolagem.
+- Cada slide traz duas cenas desenhadas, "como está hoje" e "como deveria ficar".
+  As cenas ficam em `security_scanner/templates/ilustracoes.js`.
+- A tela é escalada de uma vez só, então o visual é igual em qualquer tamanho de janela.
+
+As explicações ficam em `security_scanner/explain.py`. Exemplo pronto em
 [`reports/painel_br_entregas.html`](reports/painel_br_entregas.html).
 
 Testes: `python3 -m unittest discover tests`.
@@ -108,25 +129,25 @@ A varredura do `sample_target/` (relatório completo em
 [`reports/relatorio_br_entregas.md`](reports/relatorio_br_entregas.md))
 aponta, em resumo:
 
-- **CRÍTICO** — n8n exposto na porta 80 sem nenhuma autenticação
+- **CRÍTICO** - n8n exposto na porta 80 sem nenhuma autenticação
   configurada no `docker-compose.yaml`: quem alcançar essa porta acessa
   o editor de workflows, as credenciais salvas (SMTP, Google Sheets) e
   os webhooks.
-- **CRÍTICO** — WAHA (gateway do WhatsApp, ponto 1 do fluxo —
+- **CRÍTICO** - WAHA (gateway do WhatsApp, ponto 1 do fluxo —
   "Solicitação") exposto na porta 3000 sem chave de API: qualquer um
   poderia ler/enviar mensagens da conta da empresa.
-- **ALTO** — `N8N_SECURE_COOKIE=false` deixa o cookie de sessão do n8n
+- **ALTO** - `N8N_SECURE_COOKIE=false` deixa o cookie de sessão do n8n
   vulnerável a interceptação fora de uma rede confiável.
-- **MÉDIO** — o corpo HTML do e-mail de notificação (nó "Send an
+- **MÉDIO** - o corpo HTML do e-mail de notificação (nó "Send an
   Email1") interpola campos do formulário sem escaping, permitindo
   injeção de HTML/links falsos por um solicitante malicioso.
-- **MÉDIO** — o formulário público de solicitação não tem
+- **MÉDIO** - o formulário público de solicitação não tem
   CAPTCHA/rate limit, e o CEP informado é usado para montar URLs de
   API sem validar o formato antes.
-- **BAIXO/INFO** — chamadas HTTP (Python e Code node) sem `timeout` nem
+- **BAIXO/INFO** - chamadas HTTP (Python e Code node) sem `timeout` nem
   tratamento de exceção; e-mail de teste hardcoded no workflow; dados
   pessoais (nome, CEP, endereço) do formulário sendo gravados em uma
-  planilha do Google compartilhada — um lembrete de LGPD, não um bug
+  planilha do Google compartilhada - um lembrete de LGPD, não um bug
   de código.
 
 Nenhum desses achados aponta uma falha na *lógica de negócio* do
@@ -137,7 +158,7 @@ são protegidos em trânsito e em repouso.
 ## Limitações
 
 Esta é uma análise estática por heurísticas/regex, pensada para uso
-didático em um projeto de extensão — ela não substitui um pentest, uma
+didático em um projeto de extensão - ela não substitui um pentest, uma
 revisão manual de código ou uma ferramenta de SAST completa (ex.:
 Semgrep, Bandit). Falsos positivos e falsos negativos são esperados;
 cada achado deve ser validado manualmente antes de virar uma ação
@@ -153,10 +174,11 @@ security_scanner/        # pacote da ferramenta
   report.py               # renderiza console / markdown / json / html
   explain.py              # explicações em linguagem simples (painel HTML)
   flow.py                 # fluxo e serviços Docker para o painel
-  templates/painel.html   # modelo do painel
+  templates/painel.html   # modelo do painel e do modo apresentação
   templates/ilustracoes.js # desenhos SVG e cenas por regra
+  templates/fonts/        # fontes Barlow (licença OFL), embutidas no painel
   cli.py                  # argparse + entrypoint
 sample_target/            # cópia do projeto BR Entregas usada como exemplo
 reports/                  # relatório e painel gerados a partir do sample_target
-tests/                    # testes de fumaça
+tests/                    # testes automatizados (python3 -m unittest discover tests)
 ```
