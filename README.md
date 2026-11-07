@@ -1,19 +1,28 @@
-<h1 align="center">Rastro</h1>
-
 <p align="center">
-Análise de segurança e privacidade (LGPD) para automações de entrega,<br>
-com um painel feito para ser entendido por quem não é da área.
+  <img src="docs/img/banner.png" alt="Rastro: segurança e privacidade para automações de entrega, explicadas para qualquer pessoa" width="100%">
 </p>
 
 <p align="center">
-<img alt="Python 3" src="https://img.shields.io/badge/python-3.9%2B-1f5fbf">
-<img alt="Análise estática" src="https://img.shields.io/badge/an%C3%A1lise-est%C3%A1tica-14171c">
-<img alt="Foco" src="https://img.shields.io/badge/foco-seguran%C3%A7a%20e%20LGPD-b3261e">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.9%2B-1f5fbf?style=for-the-badge&labelColor=14171c">
+  <img alt="Tipo" src="https://img.shields.io/badge/An%C3%A1lise-est%C3%A1tica-ffcf1f?style=for-the-badge&labelColor=14171c">
+  <img alt="Foco" src="https://img.shields.io/badge/Foco-Seguran%C3%A7a%20%2B%20LGPD-b3261e?style=for-the-badge&labelColor=14171c">
+  <img alt="Saída" src="https://img.shields.io/badge/Sa%C3%ADda-HTML%20%7C%20Markdown%20%7C%20JSON-1f7a4c?style=for-the-badge&labelColor=14171c">
 </p>
 
 <p align="center">
-<img src="docs/img/painel-topo.png" alt="Topo do painel: título, etiqueta de remessa com nível de atenção e código de barras dos alertas" width="900">
+  <a href="#o-problema">O problema</a> &middot;
+  <a href="#o-que-ele-entrega">O que entrega</a> &middot;
+  <a href="#como-rodar">Como rodar</a> &middot;
+  <a href="#resultado-no-projeto-de-exemplo">Resultado</a> &middot;
+  <a href="#como-funciona">Como funciona</a> &middot;
+  <a href="#limitações">Limitações</a>
 </p>
+
+<p align="center">
+  <img src="docs/img/painel-topo.png" alt="Painel do Rastro: título, etiqueta de remessa com nível de atenção e código de barras dos alertas" width="900">
+</p>
+
+---
 
 ## O problema
 
@@ -22,43 +31,25 @@ Funciona, mas ninguém tinha olhado por onde os dados dos clientes passam, o que
 exposto na internet e o que a LGPD pede. Relatório técnico de segurança costuma ser lido
 só por quem já é da área, e o público de um congresso não é.
 
-O Rastro faz as duas coisas: lê os arquivos do projeto e aponta as más configurações, e
-conta cada achado em linguagem simples, com analogia e um desenho de "como está hoje" e
-"como deveria ficar".
+> [!NOTE]
+> O nome vem do rastreio de encomenda e do rastro que os dados do cliente deixam no
+> caminho. O pacote Python se chama `security_scanner`.
 
-O nome vem do rastreio de encomenda e do rastro que os dados do cliente deixam no caminho.
-O pacote Python se chama `security_scanner`.
+O Rastro faz duas coisas: **lê os arquivos do projeto e aponta as más configurações**, e
+**conta cada achado em linguagem simples**, com uma analogia do dia a dia e um desenho de
+"como está hoje" e "como deveria ficar".
 
 ## O que ele entrega
 
-**Um painel em um único arquivo HTML**, com as fontes embutidas, que abre direto no navegador.
+| | Painel HTML | Modo apresentação | Linha de comando |
+|---|---|---|---|
+| **O que é** | Um arquivo único, com fontes embutidas, que abre direto no navegador | Capa e um slide por achado, em tela cheia | Relatório em Markdown ou JSON, com código de saída para CI |
+| **Para quem** | Quem quer explorar o resultado | Quem vai apresentar para um público leigo | Quem quer integrar a outra ferramenta |
+| **Destaques** | Caminho do pedido, portas abertas e lista filtrável por gravidade | Mesmo padrão em todos os slides, sem rolagem, em qualquer tamanho de tela | `--fail-on CRITICAL` falha a execução se houver algo crítico |
 
-<p align="center">
-<img src="docs/img/painel-caminho.png" alt="Seção O caminho do pedido, com as paradas por onde os dados passam, e a seção Portas abertas" width="900">
-</p>
-
-- **O caminho do pedido:** as paradas por onde os dados passam, com os serviços de fora
-  destacados e o número de alertas de cada parada.
-- **Portas abertas:** cada serviço Docker e se a porta está aberta para a rede.
-- **O que encontramos:** lista filtrável por gravidade. Cada item explica em palavras
-  simples, dá uma analogia, diz o que pode acontecer, como corrigir e onde está.
-- **Honestidade sobre incerteza:** o que depende de algo fora do repositório, como o `.env`,
-  aparece como "a confirmar". E-mails aparecem mascarados.
-
-<p align="center">
-<img src="docs/img/painel-achado.png" alt="Um achado aberto, com explicação simples, analogia, impacto e correção" width="900">
-</p>
-
-**Um modo apresentação** para usar em palco: capa e um slide por achado, todos com o mesmo
-padrão, sem rolagem, em qualquer tamanho de tela. Cada slide mostra duas cenas desenhadas,
-"como está hoje" e "como deveria ficar".
-
-<p align="center">
-<img src="docs/img/slide-capa.png" alt="Capa da apresentação" width="440">
-<img src="docs/img/slide-achado.png" alt="Slide de um achado com as cenas antes e depois" width="440">
-</p>
-
-**Também em linha de comando**, com saída em Markdown e JSON e código de saída para uso em CI.
+Cada achado é explicado em cinco partes: **o que é, em palavras simples**, **uma analogia**,
+**o que pode acontecer**, **como corrigir** e **onde está**. O que depende de algo fora do
+repositório, como o `.env`, aparece como *a confirmar*, e e-mails aparecem mascarados.
 
 ## Como rodar
 
@@ -81,41 +72,61 @@ python3 -m security_scanner sample_target --fail-on CRITICAL
 ```
 
 Para analisar outro projeto, troque `sample_target` pelo caminho da pasta.
-`sample_target/` traz uma cópia dos arquivos do projeto BR Entregas
-(`docker-compose.yaml`, `api.py` e o export do workflow n8n) usada como exemplo.
-Os resultados prontos estão em [`reports/`](reports/).
-
-Testes: `python3 -m unittest discover tests`.
+`sample_target/` traz uma cópia dos arquivos do projeto BR Entregas (`docker-compose.yaml`,
+`api.py` e o export do workflow n8n), usada como exemplo. Os resultados prontos estão em
+[`reports/`](reports/). Testes: `python3 -m unittest discover tests`.
 
 ## Resultado no projeto de exemplo
 
-No BR Entregas a análise encontrou 19 pontos de atenção e 3 boas práticas já presentes:
-2 críticos, 1 alto, 5 médios, 8 baixos e 3 observações.
+19 pontos de atenção e 3 boas práticas já presentes:
 
-- **Crítico:** o painel do n8n e o gateway do WhatsApp estão publicados sem nenhuma
-  autenticação visível no `docker-compose.yaml`. Os dois estão marcados como "a confirmar",
-  porque a configuração pode estar no `.env`, que não faz parte do repositório.
-- **Alto:** o cookie de sessão do n8n está configurado como não seguro.
-- **Médio:** o formulário público não tem proteção contra abuso, coleta dados pessoais sem
-  aviso de privacidade, e campos digitados entram no HTML do e-mail sem tratamento.
-- **Já está bom:** o `.env` está no `.gitignore`, não há senhas no código e a consulta de
-  endereço envia só rua e cidade, sem nome nem número.
+<p>
+  <img alt="2 críticos" src="https://img.shields.io/badge/Cr%C3%ADtica-2-b3261e?style=for-the-badge&labelColor=14171c">
+  <img alt="1 alto" src="https://img.shields.io/badge/Alta-1-d4500a?style=for-the-badge&labelColor=14171c">
+  <img alt="5 médios" src="https://img.shields.io/badge/M%C3%A9dia-5-ffcf1f?style=for-the-badge&labelColor=14171c">
+  <img alt="8 baixos" src="https://img.shields.io/badge/Baixa-8-1f5fbf?style=for-the-badge&labelColor=14171c">
+  <img alt="3 observações" src="https://img.shields.io/badge/Observa%C3%A7%C3%A3o-3-6b7280?style=for-the-badge&labelColor=14171c">
+  <img alt="3 boas práticas" src="https://img.shields.io/badge/J%C3%A1%20est%C3%A1%20bom-3-1f7a4c?style=for-the-badge&labelColor=14171c">
+</p>
 
-A gravidade indica a **prioridade de correção**, não que algo já tenha acontecido.
+| Gravidade | O que foi encontrado |
+|---|---|
+| **Crítica** | O painel do n8n e o gateway do WhatsApp estão publicados sem nenhuma autenticação visível no `docker-compose.yaml`. Ambos aparecem como *a confirmar*, porque a configuração pode estar no `.env`, que não faz parte do repositório. |
+| **Alta** | O cookie de sessão do n8n está configurado como não seguro. |
+| **Média** | O formulário público não tem proteção contra abuso, coleta dados pessoais sem aviso de privacidade, e campos digitados entram no HTML do e-mail sem tratamento. |
+| **Já está bom** | O `.env` está no `.gitignore`, não há senhas no código e a consulta de endereço envia só rua e cidade, sem nome nem número. |
+
+> [!IMPORTANT]
+> A gravidade indica a **prioridade de correção**, não que algo já tenha acontecido.
 
 ## Como funciona
 
-1. `scanner.py` percorre a pasta e aplica uma checagem por tipo de arquivo: Docker Compose
+```mermaid
+flowchart LR
+    A[Pasta do projeto] --> B[scanner.py<br/>checagens por tipo de arquivo]
+    B --> C[Achados]
+    A --> D[flow.py<br/>caminho do pedido]
+    C --> E[explain.py<br/>linguagem simples]
+    D --> F[report.py]
+    E --> F
+    F --> G[Painel HTML]
+    F --> H[Markdown]
+    F --> I[JSON]
+    F --> J[Console]
+```
+
+1. O `scanner.py` percorre a pasta e aplica uma checagem por tipo de arquivo: Docker Compose
    (YAML), workflows n8n (JSON), scripts Python (via `ast`) e busca de segredos por padrões.
 2. Checagens entre arquivos cruzam informações, por exemplo o webhook que o WhatsApp chama
    com os workflows que existem de fato.
-3. `flow.py` reconstrói o caminho do pedido seguindo as conexões do workflow.
-4. `explain.py` liga cada regra à explicação em linguagem simples.
-5. `report.py` gera console, Markdown, JSON ou o painel, que é um modelo HTML preenchido
-   com os dados em JSON.
+3. O `flow.py` reconstrói o caminho do pedido seguindo as conexões do workflow.
+4. O `explain.py` liga cada regra à explicação em linguagem simples.
+5. O `report.py` gera a saída escolhida. O painel é um modelo HTML preenchido com os dados em JSON.
+
+### Regras verificadas
 
 <details>
-<summary><strong>Regras verificadas (25)</strong></summary>
+<summary><strong>Ver as 25 regras</strong></summary>
 
 
 #### Docker Compose (`security_scanner/checks/docker_compose.py`)
@@ -160,25 +171,25 @@ privada e atribuições `senha=`/`token=`/`secret=` em texto plano.
 
 </details>
 
-## Decisões de design do painel
+## Decisões de design
 
-- **Linguagem visual de logística:** fita de aviso, etiqueta de remessa e código de barras
-  dos alertas, porque o assunto é entrega. A fita aparece uma vez por tela, como assinatura.
-- **Sem ícones decorativos na tela principal.** Os desenhos aparecem só no modo apresentação,
-  uma ideia por slide.
-- **Figuras neutras:** "quem não deveria entrar" é um contorno tracejado com interrogação,
-  sem traços que identifiquem uma pessoa.
-- **Palco fixo no modo apresentação:** altura de 720 px escalada de uma vez, para que todos
-  os slides tenham os mesmos tamanhos de texto.
-- **Fontes embutidas:** Barlow e Barlow Condensed (licença OFL), para o arquivo funcionar sozinho.
+| Decisão | Motivo |
+|---|---|
+| Linguagem visual de logística: fita de aviso, etiqueta de remessa e código de barras dos alertas | O assunto é entrega, e isso dá identidade própria ao painel |
+| Sem ícones decorativos na tela principal; desenhos só no modo apresentação | Uma ideia por slide e uma tela principal limpa |
+| "Quem não deveria entrar" é um contorno tracejado com interrogação | Figura neutra, sem traços que identifiquem uma pessoa |
+| Palco fixo de 720 px de altura, escalado de uma vez | Todos os slides têm os mesmos tamanhos de texto |
+| Fontes Barlow e Barlow Condensed (licença OFL) embutidas | O arquivo funciona sozinho, sem internet |
 
 ## Limitações
 
-É uma análise estática por padrões, pensada para uso didático em um projeto de extensão.
-Não executa o sistema, não substitui um pentest nem uma revisão manual de código e não
-chega ao nível de um SAST completo como Semgrep ou Bandit. Falsos positivos e falsos
-negativos são esperados, e a busca por senhas por padrões não garante cobertura total.
-Cada achado deve ser validado antes de virar ação corretiva.
+> [!WARNING]
+> É uma análise estática por padrões, pensada para uso didático em um projeto de extensão.
+> Não executa o sistema, não substitui um pentest nem uma revisão manual de código e não
+> chega ao nível de um SAST completo como Semgrep ou Bandit.
+
+Falsos positivos e falsos negativos são esperados, e a busca por senhas por padrões não
+garante cobertura total. Cada achado deve ser validado antes de virar ação corretiva.
 
 ## Estrutura do repositório
 
