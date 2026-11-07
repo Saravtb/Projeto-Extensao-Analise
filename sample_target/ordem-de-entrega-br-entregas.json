@@ -123,8 +123,8 @@
     },
     {
       "parameters": {
-        "fromEmail": "testepedropython@gmail.com",
-        "toEmail": "testepedropython@gmail.com",
+        "fromEmail": "contato@exemplo.com.br",
+        "toEmail": "contato@exemplo.com.br",
         "subject": "Projeto 4SM",
         "html": "=<h1>🚚 NOVA ORDEM DE ENTREGA</h1><br>\n━━━━━━━━━━━━━━━━━━━━━━━<br>\n<h3>🫡 Solicitante</h3>: {{ $('On form submission1').item.json['Nome do solicitante'] }}<br>\n🚗 <b>Veículo</b>: {{ $('On form submission1').item.json['Tipo de veículo:'] }}<br>\n📦 <b>Carga</b>: {{ $('On form submission1').item.json['Tipo de carga'] }}<br>\n<br>\n<h4>📍 ORIGEM</h4><br>\n<b>CEP</b>: {{ $('On form submission1').item.json['CEP de Origem'] }}<br>\n<b>Endereço</b>: {{ $('On form submission1').item.json['Endereço completo de Origem '] }}<br>\n\n<h4>🏁 DESTINO</h4><br>\n<b>Nome destinatário</b>: {{ $('On form submission1').item.json['Nome do destinatario:'] }}<br>\n<b>CEP</b>: {{ $('On form submission1').item.json['CEP de Destino'] }}<br>\n<b>Endereço</b>: {{ $('On form submission1').item.json['Endereço completo de Destino'] }}<br>\n<b>Referencia</b>: {{ $('On form submission1').item.json.Referencia }}<br>\n\n━━━━━━━━━━━━━━━━━━━━━━━<br>\n<br>\n<h4>🗺️ ROTA CALCULADA</h4><br>\n<b>TEMPO ESTIMADO</b>: {{ $json.duracao_min }}<br>\n<b>DISTANCIA ESTIMADA</b>: {{ $json.distancia_km }}<br>\n<br>\n━━━━━━━━━━━━━━━━━━━━━━━<br>\n\n<h4>💰 VALORES DO PARCEIRO</h4><br>\n\n<b>Valor da entrega</b>: {{ $json.valor_parceiro }}<br>\n<b>Valor cobrado</b>: {{ $json.valor_cliente }}<br>\n<b>Diferença dos valores</b>: {{ $json.margem }}",
         "options": {}

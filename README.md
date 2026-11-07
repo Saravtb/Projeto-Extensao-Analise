@@ -7,6 +7,7 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.9%2B-1f5fbf?style=for-the-badge&labelColor=14171c">
   <img alt="Tipo" src="https://img.shields.io/badge/An%C3%A1lise-est%C3%A1tica-ffcf1f?style=for-the-badge&labelColor=14171c">
   <img alt="Foco" src="https://img.shields.io/badge/Foco-Seguran%C3%A7a%20%2B%20LGPD-b3261e?style=for-the-badge&labelColor=14171c">
+  <img alt="Licença" src="https://img.shields.io/badge/Licen%C3%A7a-MIT-6b7280?style=for-the-badge&labelColor=14171c">
   <img alt="Saída" src="https://img.shields.io/badge/Sa%C3%ADda-HTML%20%7C%20Markdown%20%7C%20JSON-1f7a4c?style=for-the-badge&labelColor=14171c">
 </p>
 
@@ -197,9 +198,14 @@ garante cobertura total. Cada achado deve ser validado antes de virar ação cor
 
 - Os arquivos em `sample_target/` são uma cópia do projeto de extensão
   [`PrediN/projeto-extensao-cyber-dados`](https://github.com/PrediN/projeto-extensao-cyber-dados),
-  usados aqui como exemplo de análise. A autoria da automação é dos respectivos autores.
+  usados aqui como exemplo de análise. A autoria da automação é dos respectivos autores. O
+  único ajuste na cópia foi trocar o e-mail de teste do workflow por um endereço fictício.
 - Fontes Barlow e Barlow Condensed, de Jeremy Tribby, sob a licença SIL OFL
   (texto em `security_scanner/templates/fonts/OFL-Barlow.txt`).
+
+## Licença
+
+MIT, em [`LICENSE`](LICENSE).
 
 ## Estrutura do repositório
 

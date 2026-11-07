@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Análise de segurança</title>
+<title>Rastro | Análise de segurança</title>
 <style>
 /*__FONTES__*/
 :root{
@@ -24,6 +24,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var
 
 header{background:var(--tinta);color:#fff}
 .topo-in{max-width:1120px;margin:0 auto;padding:40px 24px 54px;display:grid;grid-template-columns:1fr 340px;gap:44px;align-items:start}
+.marca{font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-weight:800;font-size:1.9rem;line-height:1;color:var(--fita);margin:0 0 22px}
 .proj{margin:0;font-weight:600;color:#aab3bf;font-size:1.05rem}
 h1{font-size:clamp(2.9rem,7.5vw,5.2rem);line-height:.92;font-weight:800;margin:8px 0 18px;letter-spacing:-.01em}
 .lead{font-size:1.3rem;max-width:30em;margin:0;color:#e6e9ed}
@@ -147,7 +148,10 @@ details[open] .mais::after{display:none}
 #cena .fig .rot{font-size:19px}#cena .fig figcaption{font-size:16px;margin-top:5px}
 /* capa */
 #cena.capa .tit-capa{display:flex;flex-direction:column;gap:22px}
+#cena.capa .marca-capa{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:44px;line-height:1;color:var(--fita);margin:0 0 4px}
 #cena.capa .proj-capa{font-size:24px;font-weight:600;color:#aab3bf;margin:0}
+.barra-apr .marca-bar{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:24px;margin-right:18px;color:var(--tinta)}
+#apr.abre .marca-bar{display:none}
 #cena.capa h1{font-size:104px;line-height:.92;margin:0;color:#fff;text-wrap:balance}
 #cena.capa .dica{font-size:18px;color:#aab3bf;margin:0}
 #cena.capa .etq{box-shadow:10px 10px 0 var(--fita)}
@@ -168,6 +172,7 @@ details[open] .mais::after{display:none}
   <div class="fita"></div>
   <div class="topo-in">
     <div>
+      <p class="marca">Rastro</p>
       <p class="proj" id="proj"></p>
       <h1 id="titulo">Análise de segurança</h1>
       <p class="lead" id="lead"></p>
@@ -210,7 +215,7 @@ details[open] .mais::after{display:none}
   <div id="palco">
     <div class="fita"></div>
     <div class="barra-apr">
-      <span id="aprPos"></span>
+      <span><b class="marca-bar">Rastro</b><span id="aprPos"></span></span>
       <div class="nav">
         <button id="aprAnt">Anterior</button>
         <button id="aprProx">Próximo</button>
@@ -327,7 +332,7 @@ function desenha(){
   el.classList.toggle('capa', !!a.abertura);
   el.style.setProperty('--t', 1);
   if (a.abertura) {
-    el.innerHTML = `<div class="tit-capa"><p class="proj-capa">${esc(D.projeto)}</p><h1>${esc($('#titulo').textContent)}</h1><p class="dica">Use as setas do teclado para avançar.</p></div>
+    el.innerHTML = `<div class="tit-capa"><p class="marca-capa">Rastro</p><p class="proj-capa">${esc(D.projeto)}</p><h1>${esc($('#titulo').textContent)}</h1><p class="dica">Use as setas do teclado para avançar.</p></div>
       <aside class="etq"><div class="etq-topo"><small>Nível de atenção</small><b>${esc(D.nivel.charAt(0).toUpperCase()+D.nivel.slice(1))}</b></div><ul>${placarHTML()}</ul><div class="barra">${barraHTML()}</div><p class="cod-rem">${esc($('#codRem').textContent)}</p></aside>`;
     return;
   }
