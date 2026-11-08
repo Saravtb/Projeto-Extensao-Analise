@@ -81,6 +81,20 @@ def check_python_file(path: str, content: str) -> list[Finding]:
 
     input_vars = _input_derived_names(tree)
     has_no_validation = bool(input_vars)  # heurística: nenhuma validação encontrada ainda
+    # Segue o dado de input() para dentro das funções: se f(cep1) recebe uma variável de input(),
+    # o parâmetro correspondente de f também passa a ser tratado como entrada do usuário.
+    funcs = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+    mudou = True
+    while mudou:
+        mudou = False
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in funcs:
+                params = [a.arg for a in funcs[node.func.id].args.args]
+                for nome, arg in zip(params, node.args):
+                    usados = {n.id for n in ast.walk(arg) if isinstance(n, ast.Name)}
+                    if usados & input_vars and nome not in input_vars:
+                        input_vars.add(nome)
+                        mudou = True
 
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
