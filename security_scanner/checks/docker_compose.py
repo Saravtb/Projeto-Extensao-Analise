@@ -103,13 +103,12 @@ def check_docker_compose(path: str, content: str) -> list[Finding]:
                 )
 
             # DC002: n8n sem indício de autenticação habilitada.
-            auth_vars = {
-                "N8N_BASIC_AUTH_ACTIVE",
-                "N8N_USER_MANAGEMENT_DISABLED",
-                "N8N_PUBLIC_API_DISABLED",
-            }
+            # N8N_USER_MANAGEMENT_DISABLED=true DESLIGA o login, então não conta como proteção.
             basic_auth_active = env.get("N8N_BASIC_AUTH_ACTIVE", "").strip().lower() == "true"
-            if not basic_auth_active and not any(v in env for v in auth_vars):
+            user_mgmt = env.get("N8N_USER_MANAGEMENT_DISABLED", "").strip().lower()
+            user_mgmt_off = user_mgmt == "true"   # login desligado de forma explícita
+            user_mgmt_on = user_mgmt == "false"   # login ligado de forma explícita
+            if user_mgmt_off or not (basic_auth_active or user_mgmt_on):
                 findings.append(
                     Finding(
                         rule_id="DC002",
@@ -125,7 +124,7 @@ def check_docker_compose(path: str, content: str) -> list[Finding]:
                         ),
                         file=path,
                         location=f"services.{name}.environment",
-                        certainty="a confirmar",
+                        certainty="confirmada" if user_mgmt_off else "a confirmar",
                         recommendation=(
                             "Habilite o gerenciamento de usuários do n8n (owner account) ou "
                             "N8N_BASIC_AUTH_ACTIVE=true, e nunca exponha a porta do editor diretamente "
