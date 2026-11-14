@@ -6,7 +6,7 @@
 |---|---|
 | CRITICAL | 2 |
 | HIGH | 1 |
-| MEDIUM | 5 |
+| MEDIUM | 6 |
 | LOW | 13 |
 | INFO | 3 |
 
@@ -27,6 +27,12 @@
 - **Arquivo:** `docker-compose.yaml` (services.n8n.environment.N8N_SECURE_COOKIE)
 - **Descrição:** O serviço 'n8n' desativa a flag Secure do cookie de sessão do n8n. Isso é necessário quando o n8n roda atrás de HTTP puro, mas significa que o cookie de sessão pode ser interceptado em uma rede não confiável (ex.: Wi-Fi público) já que o navegador o envia mesmo sem HTTPS.
 - **Recomendação:** Coloque o n8n atrás de um proxy reverso com TLS (nginx/traefik/caddy) e defina N8N_SECURE_COOKIE=true (ou remova a variável, que é o padrão seguro).
+
+## [MEDIUM] PY002 — Entrada do usuário usada em URL de requisição sem validação de formato
+
+- **Arquivo:** `api.py` (linha 7)
+- **Descrição:** Na linha 7, uma variável originada de `input()` (cep) é usada para montar a URL/parâmetros da requisição, sem que haja validação de formato (ex.: CEP precisa ser 8 dígitos) antes disso.
+- **Recomendação:** Valide o formato da entrada (regex ^\d{8}$ para CEP) antes de usá-la para montar qualquer URL.
 
 ## [MEDIUM] DC003 — Serviços expostos diretamente sem proxy reverso/TLS na stack
 

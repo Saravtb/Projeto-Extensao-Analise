@@ -80,13 +80,13 @@ Para analisar outro projeto, troque `sample_target` pelo caminho da pasta.
 
 ## Resultado no projeto de exemplo
 
-19 pontos de atenção e 3 boas práticas já presentes. O painel agrupa por regra, então a linha de
-comando, que lista cada ocorrência, mostra um total maior:
+20 pontos de atenção e 3 boas práticas já presentes. O painel agrupa por regra, então a linha de
+comando, que lista cada ocorrência (25 no total), mostra um número maior:
 
 <p>
   <img alt="2 críticos" src="https://img.shields.io/badge/Cr%C3%ADtica-2-b3261e?style=for-the-badge&labelColor=14171c">
   <img alt="1 alto" src="https://img.shields.io/badge/Alta-1-d4500a?style=for-the-badge&labelColor=14171c">
-  <img alt="5 médios" src="https://img.shields.io/badge/M%C3%A9dia-5-ffcf1f?style=for-the-badge&labelColor=14171c">
+  <img alt="6 médios" src="https://img.shields.io/badge/M%C3%A9dia-6-ffcf1f?style=for-the-badge&labelColor=14171c">
   <img alt="8 baixos" src="https://img.shields.io/badge/Baixa-8-1f5fbf?style=for-the-badge&labelColor=14171c">
   <img alt="3 observações" src="https://img.shields.io/badge/Observa%C3%A7%C3%A3o-3-6b7280?style=for-the-badge&labelColor=14171c">
   <img alt="3 boas práticas" src="https://img.shields.io/badge/J%C3%A1%20est%C3%A1%20bom-3-1f7a4c?style=for-the-badge&labelColor=14171c">
@@ -96,8 +96,8 @@ comando, que lista cada ocorrência, mostra um total maior:
 |---|---|
 | **Crítica** | O painel do n8n e o gateway do WhatsApp estão publicados sem nenhuma autenticação visível no `docker-compose.yaml`. Ambos aparecem como *a confirmar*, porque a configuração pode estar no `.env`, que não faz parte do repositório. |
 | **Alta** | O cookie de sessão do n8n está configurado como não seguro. |
-| **Média** | O formulário público não tem proteção contra abuso, coleta dados pessoais sem aviso de privacidade, e campos digitados entram no HTML do e-mail sem tratamento. |
-| **Já está bom** | O `.env` está no `.gitignore`, não há senhas no código e a consulta de endereço envia só rua e cidade, sem nome nem número. |
+| **Média** | O formulário público não tem proteção contra abuso, coleta dados pessoais sem aviso de privacidade, e campos digitados entram no HTML do e-mail sem tratamento, e no script `api.py` o valor digitado vai direto para a URL de uma API. |
+| **Já está bom** | Não há senhas nos arquivos, a consulta de endereço envia só rua e cidade, sem nome nem número, e há uma pausa entre as consultas ao serviço público de mapas. |
 
 > [!IMPORTANT]
 > A gravidade indica a **prioridade de correção**, não que algo já tenha acontecido.
@@ -168,7 +168,7 @@ flowchart LR
 | PY003 | LOW | Chamada de rede fora de `try/except` |
 | PY005 | HIGH | Uso de `eval`/`exec`/`pickle.loads` |
 
-#### Segredos em qualquer arquivo texto (`security_scanner/checks/secrets.py`)
+#### Segredos em qualquer arquivo texto (`security_scanner/checks/secrets.py`, regra SEC001)
 Regex para AWS keys, Google API keys, tokens do Slack, blocos de chave
 privada e atribuições `senha=`/`token=`/`secret=` em texto plano.
 
